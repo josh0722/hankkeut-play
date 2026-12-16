@@ -33,12 +33,14 @@ canvas{image-rendering:pixelated;pointer-events:none}
 @media(hover:hover){#hits button:hover{background:#ffffff20;box-shadow:inset 0 0 0 2px #ffffff4a}}
 #hits button:focus-visible{outline:3px solid #2aa8fd}
 #hits button:active{background:#0d20451c}
-#hits button[data-act^="letter-"],#memoLayer{-webkit-touch-callout:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#hits button[aria-haspopup="dialog"],#memoLayer{-webkit-touch-callout:none;touch-action:none;-webkit-user-select:none;user-select:none}
 #hits button[aria-expanded="true"]{outline:3px solid var(--lemon);outline-offset:-2px}
 #memoLayer{position:absolute;inset:0;z-index:10;background:#09193624}
 #memoBox{position:absolute;isolation:isolate;color:var(--ivory);background:#193354;border:3px solid var(--ink);border-radius:10px;box-shadow:inset 0 2px #42638a,0 3px var(--ink),0 6px 14px #08193236;animation:pop .13s ease-out;transform-origin:var(--tip) 100%}
 @keyframes pop{from{opacity:.2;transform:scale(.93) translateY(5px)}}
 #memoBox::after{content:"";position:absolute;bottom:-8px;left:calc(var(--tip) - 10px);width:14px;height:14px;background:#193354;transform:rotate(45deg);box-shadow:3px 3px var(--ink)}
+#memoBox[data-below="true"]{transform-origin:var(--tip) 0}
+#memoBox[data-below="true"]::after{top:-8px;bottom:auto;transform:rotate(225deg)}
 #memoTitle{display:flex;align-items:center;gap:7px;margin:0;padding-left:12px;height:35px;font-size:14px;line-height:1}
 #memoKey{display:grid;place-items:center;color:var(--ink);font-size:16px;background:var(--ivory);width:23px;height:22px;border-radius:4px;box-shadow:0 2px #d8c9a7}
 #memoClose{position:absolute;top:-3px;right:-3px;display:grid;place-items:center;background:none;border:0;color:#d7e7ff;width:41px;height:40px}
@@ -121,9 +123,10 @@ p{margin:.3em 0 .85em}h3{margin:.12em 0 .24em;font-size:1.5rem;line-height:1.3}
 </form>
 <div class="sr" role="status" aria-live="polite" id="announcement"></div>
 <div class="sr" id="memoGuide">길게 누르거나 마우스 오른쪽 버튼을 눌러 색을 표시해요.</div>
+<div class="sr" id="tileGuide">누르면 이 칸의 색을 바꾸거나 지울 수 있어요.</div>
 <div id="memoLayer" hidden>
   <section id="memoBox" role="dialog" aria-modal="true" aria-labelledby="memoTitle">
-    <h2 id="memoTitle"><span id="memoKey"></span>색 메모</h2>
+    <h2 id="memoTitle"><span id="memoKey"></span><span id="memoLabel">색 메모</span></h2>
     <button id="memoClose" aria-label="색 메모 닫기" type="button"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M2 2L16 16M2 16L16 2"/></svg></button>
     <div id="memoOptions"></div>
   </section>
@@ -278,7 +281,7 @@ const Pitch = (() => {
     }
     return ranked
   }
-  function fresh(word) { return {word, plays:[], draft:'', hint:false, marks:{}}; }
+  function fresh(word) { return {word, plays:[], draft:'', hint:false, marks:{}, tileMarks:{}}; }
   function result(g) {
     if(g.plays.includes(split(g.word)))return 'win';
     return g.plays.length>=6 ? 'loss' : '';
@@ -762,7 +765,9 @@ const Dugout=(()=>{
   function palette(L,key){
     const w=Math.min(302,L.w-16),h=112,center=round(key.x+key.w/2);
     const x=lohi(8,center-round(w/2),L.w-w-8);
-    return {x,y:key.y-h-11,w,h,tip:lohi(12,center-x,w-12)}
+    const above=key.y-h-11,under=key.y+key.h+11;
+    const below=above<8||Boolean(key.cell&&key.y+key.h/2<L.h/2&&under+h<=L.h-8);
+    return {x,y:below?under:above,w,h,below,tip:lohi(12,center-x,w-12)}
   }
   const played=['#dce7f6','#91aaca','#f8fbff',ink];
   const icons={
@@ -890,7 +895,7 @@ const Dugout=(()=>{
       parts.push('<text x="'+round(x)+'" y="'+round(y+size*.347)+'" font-size="'+round(size)+'" text-anchor="middle" fill="'+c+'" '+extra+'>'+txtEscape(v)+'</text>')
     };
     const symbol=(...a)=>parts.push(icon(...a));
-    const hit=(id,title,x,y,w,h)=>buttons.push({id,title,x:round(x),y:round(y),w:round(w),h:round(h)});
+    const hit=(id,title,x,y,w,h,cell)=>buttons.push({id,title,x:round(x),y:round(y),w:round(w),h:round(h),cell});
     function layer(id){layers.push({id,body:parts.join('')});parts=[]}
     function keycap(id,x,y,w,h,colors=tone[0],r=6,border=3,depth=4){
       const [face,low,high]=colors,press=ui.press===id;
@@ -981,10 +986,17 @@ const Dugout=(()=>{
         const highlight=current&&j===line.length,txt=line[j];
         parts.push('<g id="'+id+'" class="cell">');
         if(active||score) {
+          // Only the player's note can color a cell. The totals never pick a position.
+          const mark=state.tileMarks[id],colors=mark?tone[mark]:score?played:tone[0];
+          const short=Math.min(rh,width),badge=lohi(7,short*.235,12);
           if(highlight)path(a-3,top-3,width+6,rh+6,7,yellow);
-          keycap('',a,top,width,rh,score?played:tone[0],5,2,Math.max(2,round(rh*.078)));
-          if(txt)label(txt,cx,cy-2,Math.min(rh,width)*.64,ink);
-          if(highlight)box(a+.29*width,top+.67*rh,.42*width,3,'#d8ac3f')
+          keycap(id,a,top,width,rh,colors,5,2,Math.max(2,round(rh*.078)));
+          if(mark)label(marks[mark].symbol,a+badge*.65+2,top+badge*.59+2,badge,colors[3]);
+          if(txt)label(txt,cx+(mark?badge*.2:0),cy-2+(mark?badge*.16:0),short*(mark ? .56 : .64),colors[3]);
+          if(highlight)box(a+.29*width,top+.67*rh,.42*width,3,mark?colors[3]:'#d8ac3f');
+          const position=(i+1)+'회 '+(j+1)+'번째 칸';
+          const title=position+' '+(txt||'비어 있음')+(mark?', 내 메모 '+marks[mark].name:', 색 메모');
+          hit(id,title,a-colGap/2,top-gap/2,width+colGap,rh+gap,{position,letter:txt})
         } else {
           path(a,top,width,rh,5,'#3b5579');
           path(a,top,width,rh-2,5,'#0c1e39');
@@ -1031,7 +1043,8 @@ const Dugout=(()=>{
       const count=state.draft.length,word=Pitch.join(state.draft);
       const valid=ui.ready,tooMany=count>5;
       let t=ui.practice?'자모 입력':'두 글자 입력',sub='추천 단어를 눌러 보세요';
-      if(state.plays.length)sub=Object.keys(state.marks).length?'초성으로도 찾아보세요':'길게 눌러 색 메모';
+      if(state.plays.length)sub=!Object.keys(state.tileMarks).length?'칸을 눌러 색 메모':
+        Object.keys(state.marks).length?'초성으로도 찾아보세요':'자판은 길게 눌러 메모';
       if(state.hint){t='힌트 · '+ui.category;sub='직접 입력하거나 선택'}
       if(count){
         t=(word.length<=3?word+'  ':'')+count+'/5칸';
@@ -1170,9 +1183,15 @@ function resume(key,word,practice=false) {
   }
   game.draft=typeof saved.draft==='string'&&!Pitch.result(game)?Pitch.split(saved.draft).slice(0,maxDraft):'';
   game.hint=saved.hint===true;
+  const validMark=n=>Number.isInteger(n)&&n>0&&n<Dugout.marks.length;
   for(const letter of Pitch.allowed){
     const mark=saved.marks?.[letter];
-    if(Number.isInteger(mark)&&mark>0&&mark<Dugout.marks.length)game.marks[letter]=mark
+    if(validMark(mark))game.marks[letter]=mark
+  }
+  const rows=game.plays.length+(Pitch.result(game)?0:1);
+  for(let i=0;i<rows;i++)for(let j=0;j<5;j++){
+    const id='tile'+i+'-'+j,mark=saved.tileMarks?.[id];
+    if(validMark(mark))game.tileMarks[id]=mark
   }
   return game;
 }
@@ -1300,14 +1319,16 @@ function resize(){
   park.style.transform='translate('+Math.round((vv?.offsetLeft||0)+l)+'px,'+Math.round((vv?.offsetTop||0)+t)+'px) scale('+scale+')';
   const id=[w,h,native].join('-');
   if(id===layoutId)return;
-  dismissMemo();
+  // Dismissing the device keyboard can resize the viewport while a cell menu opens.
+  if(!memo?.cell)dismissMemo();
   layoutId=id;
   park.style.width=w+'px';park.style.height=h+'px';
   screenEl.setAttribute('viewBox','0 0 '+w+' '+h);
   layout=Dugout.layout(w,h,native);
   input.style.left=Math.round(layout.midX-4)+'px';input.style.top=Math.round(layout.iy+6)+'px';
   art(layout);
-  render()
+  render();
+  if(memo?.cell)positionMemo()
 }
 let pending=0;
 function requestSize(){
@@ -1328,25 +1349,26 @@ function render(){
     if(cache.get(id)!==body){el.innerHTML=body;cache.set(id,body)}
   }
   const visible=new Set();
-  for(const {id,title,x,y,w,h} of stage.buttons){
+  for(const {id,title,x,y,w,h,cell} of stage.buttons){
     visible.add(id);
     let btn=nodes.get(id);
     if(!btn){
       btn=document.createElement('button');btn.type='button';btn.dataset.act=id;
-      if(id.startsWith('letter-'))bindMemo(btn);
+      if(cell||id.startsWith('letter-'))bindMemo(btn,!!cell);
       btn.addEventListener('pointerdown',e=>{
-        if(e.pointerType!=='touch'||(holdNative&&(id==='enter'||id==='more'||id.startsWith('pick'))))e.preventDefault();
+        if(e.pointerType!=='touch'||(holdNative&&(cell||id==='enter'||id==='more'||id.startsWith('pick'))))e.preventDefault();
         unlock()
       });
       btn.addEventListener('click',e=>{
         if(e.detail)btn.blur();
         if(memo||(e.detail&&skipClick===btn)){e.preventDefault();return}
+        if(cell)return showMemo(btn,!e.detail);
         activate(id)
       });
       hitBox.appendChild(btn);nodes.set(id,btn)
     }
     btn.setAttribute('aria-label',title);
-    if(!id.startsWith('letter-'))btn.title=title;
+    if(!cell&&!id.startsWith('letter-'))btn.title=title;
     btn.hidden=false;place(btn,x,y,w,h)
   }
   for(const [id,node] of nodes)if(!visible.has(id))node.hidden=true;
@@ -1387,26 +1409,37 @@ function dismissMemo(){
 }
 function setMemo(index){
   if(!memo||rollDay())return;
-  const {letter}=memo;
-  if(index)ui.game.marks[letter]=index;
-  else delete ui.game.marks[letter];
+  const {cell,slot,marks}=memo;
+  if(index)marks[slot]=index;
+  else delete marks[slot];
   dismissMemo();
   save();render();note(index?765:408,.07,.025);
-  announce(letter+(index?' 색 메모, '+Dugout.marks[index].name:' 메모 지움'))
+  announce((cell?cell.position:slot)+(index?' 색 메모, '+Dugout.marks[index].name:' 메모 지움'))
+}
+function positionMemo(){
+  const key=stage.buttons.find(item=>item.id===memo.btn.dataset.act);
+  if(!key)return dismissMemo();
+  const {x,y,w,h,tip,below}=Dugout.palette(layout,key);
+  place(memoBox,x,y,w,h);
+  memoBox.dataset.below=String(below);
+  memoBox.style.setProperty('--tip',tip+'px')
 }
 function showMemo(btn,keyboard=false){
-  if(memo||btn.hidden||modal.open||ui.reveal!==null||Pitch.result(ui.game)||rollDay())return;
-  const id=btn.dataset.act,base=id.slice(7),letter=ui.shift&&Pitch.shift[base]||base;
+  if(memo||btn.hidden||modal.open||ui.reveal!==null||rollDay())return;
+  if(holdNative)stopNative();
+  const id=btn.dataset.act,base=id.slice(7);
   const key=stage.buttons.find(item=>item.id===id);
-  if(!key)return;
-  const {x,y,w,h,tip}=Dugout.palette(layout,key);
-  const mark=ui.game.marks[letter];
-  memo={btn,letter,keyboard};
-  skipClick=btn;
+  if(!key||(!key.cell&&Pitch.result(ui.game)))return;
+  const {cell}=key;
+  const slot=cell?id:(ui.shift&&Pitch.shift[base]||base);
+  const marks=cell?ui.game.tileMarks:ui.game.marks,mark=marks[slot];
+  memo={btn,cell,slot,marks,keyboard};
+  // Only long presses on keys need to suppress a subsequent tap-to-type.
+  if(!cell)skipClick=btn;
   btn.setAttribute('aria-expanded','true');
-  $('memoKey').textContent=letter;
-  place(memoBox,x,y,w,h);
-  memoBox.style.setProperty('--tip',tip+'px');
+  $('memoKey').textContent=cell?(cell.letter||'–'):slot;
+  $('memoLabel').textContent=cell?cell.position+' · 색 메모':'색 메모';
+  positionMemo();
   for(const choice of memoOptions){
     choice.dataset.aim='no';
     choice.setAttribute('aria-pressed',String(+choice.dataset.mark===mark))
@@ -1416,12 +1449,12 @@ function showMemo(btn,keyboard=false){
   (selected||memoOptions[0]).focus({preventScroll:true});
   note(617,.065,.02)
 }
-function bindMemo(btn){
+function bindMemo(btn,cell){
   btn.setAttribute('aria-haspopup','dialog');
   btn.setAttribute('aria-controls','memoBox');
   btn.setAttribute('aria-expanded','false');
-  btn.setAttribute('aria-describedby','memoGuide');
-  btn.addEventListener('pointerdown',e=>{
+  btn.setAttribute('aria-describedby',cell?'tileGuide':'memoGuide');
+  if(!cell)btn.addEventListener('pointerdown',e=>{
     if(e.button!==0||e.isPrimary===false||memo||modal.open||ui.reveal!==null||Pitch.result(ui.game))return;
     cancelHold();skipClick=null;
     const current={btn,id:e.pointerId,x:e.clientX,y:e.clientY};
@@ -1504,6 +1537,11 @@ function draft(value){
   clearMessage();
   const before=g.draft;
   g.draft=value.slice(0,maxDraft);
+  // A planned note on an empty cell stays when filled. A replaced letter
+  // must not carry its note over to a different guess.
+  for(let j=0;j<Math.min(5,before.length);j++){
+    if(before[j]!==g.draft[j])delete g.tileMarks['tile'+g.plays.length+'-'+j]
+  }
   ui.shift=false;
   save();render();
   if(g.draft.length>before.length){
@@ -1738,7 +1776,7 @@ function help(){
     '<div class="sample"><div class="totalsPreview"><b class="c3">'+strike+'</b><b class="c2">'+ball+'</b><b class="c1">'+out+'</b></div>'+cubes(sample)+'</div></div>'+
     '<div class="rules"><i class="c3">S</i><b>자리 일치</b><span>자모와 위치가 모두 맞아요.</span><i class="c2">B</i><b>다른 자리</b><span>자모는 맞고 위치가 달라요.</span><i class="c1">O</i><b>없음</b><span>정답에 없거나 개수가 넘쳐요.</span></div>'+
     '<p class="explain">어떤 자모가 맞았는지는 직접 추리해요.<br>초록 숫자가 5가 되면 성공!</p>'+
-    '<p class="example"><b>자판에 색 메모 남기기</b><br>자모를 길게 누른 뒤 색을 골라 보세요.<br>다시 길게 누르면 바꾸거나 지울 수 있어요.<br>PC에서는 마우스 오른쪽 버튼도 돼요.</p>'+
+    '<p class="example"><b>내 추리를 색으로 표시해요</b><br>위쪽 칸은 한 번, 자판은 길게 눌러 보세요.<br>사랑의 두 ㅏ도 따로 표시할 수 있어요.<br>제출한 칸도 다시 눌러 바꾸거나 지워요.</p>'+
     '<div class="notes"><p>같은 자모는 정답에 나온 횟수만큼만 세요. 위치가 맞는 자모를 먼저 세고 남은 자모를 비교해요.</p><p><b>오늘의 경기</b>는 매일 밤 12시(한국 시간)에 바뀌어요. 게임 사전에 있는 단어만 제출할 수 있어요.</p><p><b>연습 경기</b>에서는 자모 다섯 개를 자유롭게 시도해 보세요. 정답은 항상 실제 단어예요.</p><p>ㅘ는 ㅗ와 ㅏ 두 칸, ㄲ은 한 칸이에요. 쌍자음과 ㅒ·ㅖ는 자판 왼쪽 아래의 시프트 키로 입력해요.</p><p>입력창을 누르면 기기 자판으로 쓸 수 있어요. PC에서는 한글과 영문 두벌식 모두 돼요.</p></div>'+
     '<div class="actions">'+(canTry?action('sample','거울 넣어 보기'):'')+action('close','확인',true)+'</div>')
 }
