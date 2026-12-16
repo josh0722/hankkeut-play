@@ -232,6 +232,52 @@ const Pitch = (() => {
     const cycle=Math.floor(offset/items.length);
     return shuffle(items,0x57A3B38D+cycle)[offset-cycle*items.length];
   }
+  // The word picker receives only the typed keys, tried words and the player's
+  // hand-written notes. Neither the solution nor its score can affect ranking.
+  function makePicker(dictionary,common){
+    const first='구름 수박 편지 기린 사람 감자 하늘 사과 연기 기름 바닥 바람 나물 거울 친구 꽃게 계란 여름 바둑 사랑 김치 열매 전기 겨울 나방 학교 기침 아침 가방 우산 우연 동네 그림 가족 과자 과거 과제 감사 감기 구슬 그릇 빙수 생일 주말 빨대 빨래 깍지 깨알 꽃씨 꽁치 딸기 딱지 따님 싸움 썰매 씨앗 짜장 짝수 쪽지 라면 레몬 로봇 카펫 코딩 크림'.split(' ');
+    const extra='가면 가죽 가축 가정 간호 갈대 갈래 갈치 강사 개인 거인 건조 계절 고집 고생 고속 공사 교장 구멍 구역 국기 군대 나팔 날개 남매 먼지 박수 배달 보물 분수 비행 식사 점수 매화 구입 구간 고백 역사 자연 청소 편리 일자 화재 철도 하품 우울 만세 예상 연구 노랑 사용 국가 야외 진짜 바탕 사연 설계 우물 불씨 손주 목마 목수 목차 기둥 기온 기적 기와 밤비 밤새 밤차 별미 안대 안부 안타 손해 먹이 눈치 눈가 연휴 연두 연필 연유 사물 사촌 사흘 사슬 우회 예약 예절 사냥 바깥 문구 문서 별도 구독 구청 구석 구분'.split(' ');
+    const preferred=new Set([...first,...shuffle([...common,...extra],0x29757)]);
+    const order=new Map([...preferred].map((word,i)=>[word,i]));
+    const entries=[];
+    for(const word of dictionary){
+      const keys=split(word);
+      if(keys.length!==5||join(keys)!==word)continue;
+      entries.push({word,keys,letters:[...new Set(keys)],initials:keys[0]+split(word[1])[0],
+        order:order.get(word)??10000})
+    }
+    function ranked(query,plays,marks){
+      const initialSearch=query.length===2&&lead.includes(query[0])&&lead.includes(query[1]);
+      const used=new Set(plays.join('')),list=[],typed=join(query);
+      const priorities=[0,-80,25,25,10];
+      for(const item of entries){
+        const {word,keys,letters,initials,order}=item;
+        if(plays.includes(keys))continue;
+        let prefix=0;
+        while(prefix<5&&prefix<query.length&&keys[prefix]===query[prefix])prefix++;
+        const initialsMatch=initialSearch&&initials===query;
+        // Common words first. Use the wider dictionary for specific completions.
+        if(order===10000&&prefix<3&&!initialsMatch)continue;
+        let score=prefix*110+(initialsMatch?600:0)+(order<10000?155:0);
+        if(prefix>=4||keys===query)score+=240;
+        if(typed[0]===word[0])score+=45;
+        if(query&&order<first.length)score+=12;
+        for(const letter of letters){
+          if(query.includes(letter))score+=4;
+          score+=priorities[marks[letter]||0];
+          if(!used.has(letter))score+=query?0:1
+        }
+        if(query.length>=4){
+          for(let j=1;j<5;j++)if(query[j]===keys[j])score+=5;
+          if(query.length>5&&query.endsWith(keys.slice(-2)))score+=10;
+        }
+        list.push({word,score,order})
+      }
+      list.sort((a,b)=>b.score-a.score||a.order-b.order);
+      return list.map(item=>item.word)
+    }
+    return ranked
+  }
   function fresh(word) { return {word, plays:[], draft:'', hint:false, marks:{}}; }
   function result(g) {
     if(g.plays.includes(split(g.word)))return 'win';
@@ -272,7 +318,7 @@ const Pitch = (() => {
     }
     return {wins,n,chain,bins,rate:n?Math.round(100*wins/n):0};
   }
-  return {split,join,mark,describe,shareLine,shift,koreanKey,allowed,day,dateLabel,puzzle,fresh,result,check,grade,stats};
+  return {split,join,mark,describe,shareLine,shift,koreanKey,allowed,day,dateLabel,puzzle,makePicker,fresh,result,check,grade,stats};
 })();
 if(typeof module!=='undefined')module.exports=Pitch;
 
@@ -720,6 +766,8 @@ const Dugout=(()=>{
   }
   const played=['#dce7f6','#91aaca','#f8fbff',ink];
   const icons={
+    refresh:['......####....#.','....########.##.','...###....#####.','..###......####.','..##......#####.','.###............','.###........###.','............###.','.#####......##..','.####......###..','.#####....###...','.##.########....','.#....####......'],
+    book:['.######..######.','##wwwww##wwwww##','##wwwww##wwwww##','##w###w##w###w##','##wwwww##wwwww##','##w###w##w###w##','##wwwww##wwwww##','##wwwww##wwwww##','##########y#####','#......##......#','################','.......##.......'],
     help:['....########....','..############..','..###......####.','..###......####.','..........####..','........#####...','......#####.....','......###.......','......###.......','................','......###.......','......###.......'],
     sound:['......##.....#..','.....###......#.','....####..##..##','...#####...##..#','########....#..#','########....#..#','########....#..#','########....#..#','...#####...##..#','....####..##..##','.....###......#.','......##.....#..'],
     mute:['......##........','.....###........','....####........','...#####..#...#.','########..##.##.','########...###..','########...###..','########..##.##.','...#####..#...#.','....####........','.....###........','......##........'],
@@ -755,18 +803,22 @@ const Dugout=(()=>{
   }
   function layout(w,h,native=false){
     const side=w>880, narrow=w<680, landscape=h<515&&w>h*1.31&&!native;
-    const margin=round(lohi(10,h*.032,36));
+    const compact=native&&h<410;
+    const margin=compact?5:round(lohi(8,h*.032-7,32));
     let header=side?0:lohi(48,h*.09,95);
     let boardW=round(Math.min(w-(narrow?24:34),side?Math.min(w-436,h*.61,545):Math.min(485,h*.62)));
     let rowGap=round(lohi(4,boardW*.015,8));
     let keyW=round(Math.min(w-(narrow?14:28),Math.max(524,h*.725),670));
     let keyGap=round(lohi(4,keyW*.011,7)),keyH=round(lohi(40,h*.064,62));
     let infoH=round(lohi(40,h*.058,56)),keysH=3*keyH+keyGap*2;
-    if(native){keysH=0;header=h<510?0:header;boardW=round(Math.min(w-24,440,h*.78));infoH=42}
-    let gap=Math.max(56,infoH+round(h*.034));
+    if(native){keysH=0;header=h<510?0:header;boardW=round(Math.min(w-24,440,h*.78));infoH=compact?36:42}
+    const pickH=compact?39:round(lohi(42,h*.059,52)),pickGap=native?0:keyGap;
+    const pickSpace=pickH+pickGap;
+    let gap=compact?infoH+15:infoH+round(lohi(18,h*.033,38));
     let tabH=round(lohi(38,boardW*.121,56)),legendH=round(lohi(39,boardW*.11,55));
     let inset=round(boardW*.037);
-    let rowH=round(Math.min((boardW-2*inset-rowGap*4)*.155,(h-header-2*margin-keysH-gap-tabH-legendH-5*rowGap-2*inset)/6));
+    if(compact){inset=7;tabH=34;legendH=30;rowGap=4}
+    let rowH=round(Math.min((boardW-2*inset-rowGap*4)*.155,(h-header-2*margin-keysH-pickSpace-gap-tabH-legendH-5*rowGap-2*inset)/6));
     if(landscape){
       boardW=Math.min(round(.45*w),round(h*.92));inset=round(boardW*.036);
       rowGap=4;legendH=36;tabH=34;
@@ -776,13 +828,17 @@ const Dugout=(()=>{
     }
     rowH=Math.max(19,rowH);
     const boardH=2*inset+tabH+legendH+6*rowH+5*rowGap;
-    const remain=h-keysH-header-boardH;
+    const remain=h-keysH-pickSpace-header-boardH;
     if(!side&&!native)gap=Math.max(gap,Math.min(149,remain*.74));
     let space=round((remain-gap)/2);
     let y=round(header+space),x=round((w-boardW)*.5);
     let ky=h-space-keysH,kx=round((w-keyW)/2);
-    let iy=round((y+boardH+ky-infoH)/2);
-    if(native){y=Math.max(6,y);iy=Math.max(y+boardH+8,h-infoH-10)}
+    let py=ky-pickSpace;
+    let iy=round((y+boardH+py-infoH)/2);
+    if(native){
+      y=Math.max(4,y);py=h-pickH-(compact?4:9);
+      iy=py-infoH-(compact?6:9)
+    }
     const size=round(landscape?lohi(25,keyW*.129,42):lohi(29,w*.1,45));
     let logoW=round(side?Math.min(257,x-48,w*.19):Math.min(215,w*.46,header*2.63));
     let top=side?round(lohi(19,h*.032,40)):round((header-size)/2+6);
@@ -791,7 +847,7 @@ const Dugout=(()=>{
     let actionRight=w-edge;
     if(landscape){
       x=12;y=round((h-boardH)/2);kx=x+boardW+16;
-      ky=round(h-keysH-14);iy=ky-15-infoH;
+      ky=round(h-keysH-12);py=ky-pickSpace;iy=py-8-infoH;
       logoW=round(Math.min(176,keyW*.44));logoX=kx;logoY=16;
       top=13;actionRight=kx+keyW
     }
@@ -800,13 +856,13 @@ const Dugout=(()=>{
     let feet=round(.79*h),left=round((w-keyW)*.247-playerW/2),right=w-left-playerW;
     let infoW=round(Math.min(w-18,Math.max(386,boardW*.94),515));
     if(!side&&w<800&&!native){
-      playerW=round(Math.min((ky-boardH-y)*.97,w*.215,(w-188)/2));
+      playerW=round(Math.min((py-boardH-y-3)*.94,w*.215,(w-188)/2));
       feet=round(iy+infoH/2+playerW*.43);
       left=round(lohi(2,w*.01,18));right=w-left-playerW;
       infoW=Math.min(infoW,round(w-2*(playerW+left)-10));
     }
     if(w>=800&&!side){
-      playerW=round(Math.min((w-boardW)*.421,h*.2));left=round((w-boardW)*.25-playerW/2);right=w-left-playerW;feet=round(Math.min(.71*h,ky-6))
+      playerW=round(Math.min((w-boardW)*.421,h*.2));left=round((w-boardW)*.25-playerW/2);right=w-left-playerW;feet=round(Math.min(.71*h,py-6))
     }
     if(landscape){
       infoW=Math.min(keyW,420);
@@ -816,7 +872,7 @@ const Dugout=(()=>{
     }
     if(native){playerW=0;infoW=Math.min(w-24,410)}
     let grass=round(landscape?iy-playerW*.53:!side&&w<800&&!native?(y+boardH)-.012*h:h*.58);
-    return {w,h,side,narrow,landscape,native,x,y,bw:boardW,bh:boardH,tabH,legendH,inset,rowH,rowGap,ky,kx,kw:keyW,kh:keyH,kg:keyGap,infoH,infoW,iy,midX,top,edge,size,logoX,logoY,logoW,actionRight,feet,left,right,playerW,grass,hideHeader:native&&!header}
+    return {w,h,side,narrow,landscape,native,x,y,bw:boardW,bh:boardH,tabH,legendH,inset,rowH,rowGap,ky,kx,kw:keyW,kh:keyH,kg:keyGap,py,pickH,infoH,infoW,iy,midX,top,edge,size,logoX,logoY,logoW,actionRight,feet,left,right,playerW,grass,hideHeader:native&&!header}
   }
   // A small stepped outline keeps the same pixel rhythm at all panel sizes.
   function frame(x,y,w,h,r=5){
@@ -939,6 +995,7 @@ const Dugout=(()=>{
       const col=xi+gutter+area+last*.53,fs=lohi(14,bw*.045,23);
       const word=Pitch.join(line),valid=word.length<=2;
       if(line&&valid)label(word,col,cy,fs,current?yellow:'#e3edff');
+      else if(line.length>5)label(line.length+'칸',col,cy,fs*.87,'#ffbe89');
       else if(line){
         let f=round(Math.min(fs*.74,last*.26,rh*.37));
         label(word.slice(0,3),col,cy-f*.5,f,active?yellow:cool);
@@ -971,23 +1028,24 @@ const Dugout=(()=>{
         label('제출',hx+hintW/2,cy,16,ink);hit('enter','제출',hx,iy,hintW,infoH);
       }
     } else {
-      const head=ui.practice?'자모를 입력하세요':'두 글자를 입력하세요';
-      const full=state.draft.length===5,showExample=!state.plays.length&&!state.draft;
-      let t=full?'다섯 칸 완성!':head;
-      if(tiny)t=full?'입력 완료':ui.practice?'자모 5개 입력':'두 글자 입력';
-      if(state.hint&&!full)t='힌트 · '+ui.category;
-      if(L.native)t='게임 자판으로 전환';
+      const count=state.draft.length,word=Pitch.join(state.draft);
+      const valid=ui.ready,tooMany=count>5;
+      let t=ui.practice?'자모 입력':'두 글자 입력',sub='추천 단어를 눌러 보세요';
+      if(state.plays.length)sub=Object.keys(state.marks).length?'초성으로도 찾아보세요':'길게 눌러 색 메모';
+      if(state.hint){t='힌트 · '+ui.category;sub='직접 입력하거나 선택'}
+      if(count){
+        t=(word.length<=3?word+'  ':'')+count+'/5칸';
+        sub=valid?'제출할 수 있어요':tooMany||count===5?'아래에서 골라 보세요':count===1?'초성으로도 찾아보세요':'아래 단어로 완성해 보세요'
+      }
+      if(L.native){sub=t;t='게임 자판으로 전환'}
       const size=round(lohi(12,Math.min(mw/(t.length*.90+3.1),infoH*.354),18));
       keycap('type',ix,iy,mw,infoH,tone[0],6,Math.max(2,round(infoH*.052)),3);
-      let extra=!L.native&&!tiny&&showExample&&!state.hint&&mw>=257?size*4.2:0;
-      const tip=!L.native&&state.plays.length>0&&!state.draft&&!state.hint&&!Object.keys(state.marks).length;
-      const two=(tiny&&showExample&&!state.hint&&infoH>=45)||tip;
-      let baseY=cy-(two?8:0);
-      const textX=round(ix+mw*.5+size*.85-extra*.5);
-      symbol('key',textX-size*(t.replace(/ /g,'').length*.44+1.21),baseY,round(size*1.25),'#294b78');
+      const caption=lohi(10,Math.min((mw-10)/(sub.replaceAll(' ','').length+.95),infoH*.286),14);
+      const baseY=cy-round(infoH*.165),textX=round(ix+mw*.5+size*.82);
+      const length=[...t].reduce((a,c)=>a+(/[가-힣ㄱ-ㅣ]/.test(c) ? .88 : c===' ' ? .25 : .55),0);
+      symbol('key',textX-size*(length/2+.96),baseY,round(size*1.17),'#294b78');
       label(t,textX,baseY,size,ink);
-      if(two)label(tip?'길게 눌러 색 메모':'예) 구름  ㅣ  ㄱㅜㄹㅡㅁ',ix+mw*.5,cy+10,lohi(11,mw*.086,13),'#435a76');
-      if(extra){box(ix+mw-size*4.6,cy-size*.45,2,size*.9,'#ded3b6'); label('예) 구름',ix+mw-size*2.38,cy,size*.86,'#536684')}
+      label(sub,ix+mw*.5,cy+infoH*.207,caption,valid?'#156443':tooMany?'#a03929':'#435a76');
       hit('type',L.native?'게임 자판으로 전환':'기기 키보드로 입력',ix,iy,mw,infoH);
       const hx=ix+mw+spacing,hc=hx+hintW/2;
       if(L.native){
@@ -1002,6 +1060,29 @@ const Dugout=(()=>{
       }
     }
     layer('banner');
+    if(!finished||revealed!=null){
+      const {kx,kw,py,pickH}=L,mid=py+pickH*.5,small=kw<370;
+      const start=round(kw<340?49:kw<470?61:94),end=pickH;
+      const sp=round(lohi(3,kw*.01,7)),cell=(kw-start-end-sp)/3;
+      path(kx,py,kw,pickH,7,ink);
+      path(kx+2,py+2,kw-4,pickH-5,5,'#203d64');
+      box(kx+6,py+2,kw-12,2,'#456087');
+      if(kw>=470)symbol('book',kx+21,mid,20,'#0f2444');
+      label(kw>=470?'추천 단어':'추천',kx+start/2+(kw>=470?11:0),mid-1,small?13:15,'#deedff');
+      (ui.options||[]).forEach((word,i)=>{
+        const id='pick'+i,xx=kx+round(start+i*cell),ww=round(start+(i+1)*cell)-round(start+i*cell)-sp;
+        const on=state.draft===Pitch.split(word);
+        const color=on?[yellow,'#dd931d','#fff097',ink]:['#dbf0ff','#8bb9df','#f8fdff',ink];
+        keycap(id,xx,py+3,ww,pickH-7,color,5,2,3);
+        label(word,xx+ww/2,mid+(ui.press===id?0:-2),lohi(15,pickH*.39,19),ink);
+        hit(id,word+(on?' 선택 취소':' 넣기'),xx-sp/2,py,ww+sp,pickH)
+      });
+      const rx=kx+kw-end;
+      keycap('more',rx,py+3,end-4,pickH-7,['#395985','#1b2e50','#5879a0',white],5,2,3);
+      symbol('refresh',rx+end*.5-2,mid+(ui.press==='more'?0:-2),round(pickH*.48),white);
+      hit('more','다른 추천 단어 보기',rx-2,py,end+2,pickH)
+    }
+    layer('suggestions');
     if(!L.native&&(!finished||revealed!=null)){
       const {kx,ky,kw,kh,kg}=L;
       const rows=[[...'ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ'],[...'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ','erase'],['shift',...'ㅋㅌㅊㅍㅠㅜㅡ','enter']];
@@ -1058,6 +1139,8 @@ for(const line of CATEGORIES.trim().split('\n')){
   for(const name of items)topics.set(name,topic==='몸과마음'?'몸과 마음':topic);
 }
 const answers=[...topics.keys()];
+const findWords=Pitch.makePicker(nouns,answers);
+const maxDraft=10; // Two syllables can include compound vowels and final consonants.
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
 const prefix='jamoyagu.1.';
 const store={
@@ -1085,7 +1168,7 @@ function resume(key,word,practice=false) {
     game.draft=draft;
     if(Pitch.grade(game,practice,nouns).error)break;
   }
-  game.draft=typeof saved.draft==='string'&&!Pitch.result(game)?Pitch.split(saved.draft).slice(0,5):'';
+  game.draft=typeof saved.draft==='string'&&!Pitch.result(game)?Pitch.split(saved.draft).slice(0,maxDraft):'';
   game.hint=saved.hint===true;
   for(const letter of Pitch.allowed){
     const mark=saved.marks?.[letter];
@@ -1098,7 +1181,41 @@ let dailyStats=store.get('scores',{}),practiceStats=store.get('training',[]);
 if(!dailyStats||typeof dailyStats!=='object'||Array.isArray(dailyStats))dailyStats={};
 if(!Array.isArray(practiceStats))practiceStats=[];
 const ui={practice:store.get('mode',false)===true,sound:store.get('sound',true)!==false,press:null,shift:false,message:'',error:'',reveal:null,
+  options:[],ready:false,
   get game(){return matches[this.practice?1:0]}, get category(){return topics.get(this.game.word)}};
+let suggestions=null;
+function updateWords(){
+  const g=ui.game;
+  ui.ready=g.draft.length===5&&!Pitch.check(g,ui.practice,nouns);
+  if(ui.reveal!==null||Pitch.result(g))return;
+  const marks=JSON.stringify(g.marks);
+  if(!suggestions||suggestions.game!==g||suggestions.turn!==g.plays.length||
+    suggestions.marks!==marks||suggestions.draft!==g.draft){
+    suggestions={game:g,turn:g.plays.length,marks,draft:g.draft,query:g.draft,start:0,
+      list:findWords(g.draft,g.plays,g.marks)}
+  }
+  const {list,start}=suggestions;
+  ui.options=[0,1,2].map(n=>list[(start+n)%list.length])
+}
+function pickWord(id){
+  const g=ui.game;
+  if(Pitch.result(g)||!suggestions||suggestions.game!==g)return;
+  pulse(id);
+  if(id==='more'){
+    suggestions.start=(suggestions.start+3)%suggestions.list.length;
+    clearMessage();render();note(540,.055,.025);
+    announce('다른 추천 단어, '+ui.options.join(', '));return
+  }
+  const word=ui.options[Number(id.slice(-1))];
+  if(!word)return;
+  const value=Pitch.split(word);
+  // Keep the trio still so a player can compare options without retyping.
+  const next=g.draft===value?(suggestions.query===value?'':suggestions.query):value;
+  if(holdNative)stopNative();
+  suggestions.draft=next;
+  draft(next);
+  if(next===value)announce(word+' 선택. 제출을 누르면 판정해요.')
+}
 function save(){
   store.set(ui.practice?'practice':'today',ui.practice?ui.game:{...ui.game,date:day});
   store.set('mode',ui.practice);
@@ -1139,7 +1256,7 @@ function jingle(won){
   (won?[523.25,659.25,784,1046.5,1318.5]:[392,330,261.63]).forEach((p,i)=>note(p,.24,.038,.087*i,'triangle',p));
 }
 function announce(s){$('announcement').textContent=s}
-let layout=null,stage=null,layoutId='',messageId=0,pressTimer=0,compose=false,overflow=false,holdNative=false;
+let layout=null,stage=null,layoutId='',messageId=0,pressTimer=0,compose=false,holdNative=false;
 const cache=new Map(),nodes=new Map();
 function place(el,x,y,w,h){
   Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})
@@ -1200,6 +1317,7 @@ function requestSize(){
 function render(){
   if(!layout)return;
   const g=ui.game;
+  updateWords();
   stage=Dugout.draw(layout,ui);
   for(const {id,body} of stage.layers){
     let el=$(id);
@@ -1217,7 +1335,7 @@ function render(){
       btn=document.createElement('button');btn.type='button';btn.dataset.act=id;
       if(id.startsWith('letter-'))bindMemo(btn);
       btn.addEventListener('pointerdown',e=>{
-        if(e.pointerType!=='touch'||(holdNative&&id==='enter'))e.preventDefault();
+        if(e.pointerType!=='touch'||(holdNative&&(id==='enter'||id==='more'||id.startsWith('pick'))))e.preventDefault();
         unlock()
       });
       btn.addEventListener('click',e=>{
@@ -1385,21 +1503,24 @@ function draft(value){
   if(ui.reveal!==null||Pitch.result(g))return;
   clearMessage();
   const before=g.draft;
-  g.draft=value.slice(0,5);
+  g.draft=value.slice(0,maxDraft);
   ui.shift=false;
   save();render();
   if(g.draft.length>before.length){
-    anim(activeCell(),[{transform:'scale(.90)'},{transform:'scale(1.07)'},{transform:'scale(1)'}],137);
-    note(475+g.draft.length*62,.058,.026)
+    if(g.draft.length<=5)anim(activeCell(),[{transform:'scale(.90)'},{transform:'scale(1.07)'},{transform:'scale(1)'}],137);
+    note(475+Math.min(5,g.draft.length)*62,.058,.026)
   }else if(g.draft.length<before.length)note(342,.06,.024);
   announce(g.draft?Pitch.join(g.draft)+', '+g.draft.length+'칸 입력':'입력 취소')
 }
 function append(value){
   if(ui.reveal!==null||Pitch.result(ui.game))return;
-  if(ui.game.draft.length+value.length>5){
-    ui.shift=false;invalid('다섯 칸까지 입력할 수 있어요');return
+  if(suggestions&&ui.game.draft!==suggestions.query&&ui.game.draft.length===5){
+    draft(value);return
   }
-  overflow=false;draft(ui.game.draft+value)
+  if(ui.game.draft.length+value.length>maxDraft){
+    ui.shift=false;invalid('두 글자로 찾아보세요');return
+  }
+  draft(ui.game.draft+value)
 }
 function newTraining(){
   matches[1]=Pitch.fresh(randomWord(matches[1].word));
@@ -1407,11 +1528,11 @@ function newTraining(){
 }
 function choose(practice){
   dismissMemo();stopNative();closeModal();clearMessage();
-  ui.practice=practice;ui.shift=false;ui.press=null;overflow=false;
+  ui.practice=practice;ui.shift=false;ui.press=null;
   save();resize();render();
   note(523,.09,.025);note(740,.11,.026,.055);
   if(Pitch.result(ui.game))return report();
-  if(practice&&!ui.game.plays.length&&!ui.game.draft)notice('연습은 아무 자모나 5개!',false,2000)
+  if(practice&&!ui.game.plays.length&&!ui.game.draft)notice('추천 단어를 골라도 돼요',false,1600)
 }
 function activate(id) {
   if(memo||modal.open||ui.reveal!==null)return;
@@ -1419,6 +1540,7 @@ function activate(id) {
   if(rollDay())return;
   if(id==='type'){if(holdNative)stopNative();else startNative();return}
   if(id==='enter'){submit();return}
+  if(id==='more'||id.startsWith('pick')){pickWord(id);return}
   if(holdNative)stopNative();
   if(id==='stats')return statistics();
   if(id==='help')return help();
@@ -1477,14 +1599,17 @@ async function submit(){
   cancelHold();
   unlock();
   if(rollDay())return;
-  if(overflow){invalid('자모가 5개를 넘었어요');return}
   const game=ui.game;
   const warning=Pitch.check(game,ui.practice,nouns);
-  if(warning){invalid(warning);return}
+  if(warning){
+    const size=game.draft.length;
+    invalid(size===5?warning:size?size+'칸이에요. 아래에서 골라요':'추천 단어를 눌러 보세요');
+    return
+  }
   clearMessage();clearTimeout(pressTimer);ui.press=null;ui.shift=false;
   const keepNative=holdNative&&layout.native;
   if(keepNative){
-    input.value='';overflow=false;compose=false;input.focus({preventScroll:true});
+    input.value='';compose=false;input.focus({preventScroll:true});
   }else stopNative();
   resize();render();
   const row=game.plays.length;
@@ -1521,14 +1646,14 @@ function startNative(){
   if(Pitch.result(ui.game)||ui.reveal!==null)return;
   clearMessage();
   input.value=Pitch.join(ui.game.draft);
-  holdNative=true;overflow=false;ui.shift=false;
+  holdNative=true;ui.shift=false;
   input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);
   resize();render();
   announce('기기 키보드로 입력 중');
 }
 function stopNative(){
   const changed=holdNative;
-  holdNative=false;compose=false;overflow=false;
+  holdNative=false;compose=false;
   if(document.activeElement===input)input.blur();
   input.value='';
   if(changed)resize()
@@ -1542,9 +1667,8 @@ input.addEventListener('compositionstart',()=>{compose=true});
 function readNative(){
   if(!holdNative||ui.reveal!==null||Pitch.result(ui.game))return;
   const str=Pitch.split(input.value);
-  overflow=str.length>5;
   draft(str);
-  if(overflow)notice('자모가 5개를 넘었어요',true,3000)
+  if(str.length>maxDraft)notice('두 글자로 찾아보세요',true,2200)
 }
 input.addEventListener('compositionend',()=>{compose=false;readNative()});
 input.addEventListener('input',readNative);
@@ -1580,7 +1704,7 @@ document.addEventListener('paste',e=>{
   const value=Pitch.split(raw.trim());
   if(!value)return;
   e.preventDefault();
-  if(value.length>5)invalid('다섯 칸까지 입력할 수 있어요');
+  if(value.length>maxDraft)invalid('두 글자로 찾아보세요');
   else draft(value)
 });
 const action=(id,text,primary=false)=>'<button class="action'+(primary?' primary':'')+'" data-choice="'+id+'">'+text+'</button>';
@@ -1609,7 +1733,8 @@ function help(){
   const canTry=!ui.game.plays.length&&!ui.game.draft;
   openModal('게임 방법',
     '<p>두 글자 단어를 여섯 번 안에 맞혀 보세요.<br>왼쪽 숫자 세 개가 단서예요.</p>'+
-    '<div class="example"><p>정답이 <b>구름</b>일 때 <b>거울</b>을 내면</p>'+
+    '<div class="example"><p><b>자모를 직접 셀 필요 없어요</b></p>추천 단어를 누르면 다섯 칸이 채워져요.<br>초성만 넣어도 돼요. ㅅㄹ → 사람, 사랑<br>다시 누르면 선택이 취소돼요.<br>제출을 눌러야 기회가 줄어요.</div>'+
+    '<div class="example" style="margin-top:10px"><p>정답이 <b>구름</b>일 때 <b>거울</b>을 내면</p>'+
     '<div class="sample"><div class="totalsPreview"><b class="c3">'+strike+'</b><b class="c2">'+ball+'</b><b class="c1">'+out+'</b></div>'+cubes(sample)+'</div></div>'+
     '<div class="rules"><i class="c3">S</i><b>자리 일치</b><span>자모와 위치가 모두 맞아요.</span><i class="c2">B</i><b>다른 자리</b><span>자모는 맞고 위치가 달라요.</span><i class="c1">O</i><b>없음</b><span>정답에 없거나 개수가 넘쳐요.</span></div>'+
     '<p class="explain">어떤 자모가 맞았는지는 직접 추리해요.<br>초록 숫자가 5가 되면 성공!</p>'+
