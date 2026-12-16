@@ -33,6 +33,23 @@ canvas{image-rendering:pixelated;pointer-events:none}
 @media(hover:hover){#hits button:hover{background:#ffffff20;box-shadow:inset 0 0 0 2px #ffffff4a}}
 #hits button:focus-visible{outline:3px solid #2aa8fd}
 #hits button:active{background:#0d20451c}
+#hits button[data-act^="letter-"],#memoLayer{-webkit-touch-callout:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#hits button[aria-expanded="true"]{outline:3px solid var(--lemon);outline-offset:-2px}
+#memoLayer{position:absolute;inset:0;z-index:10;background:#09193624}
+#memoBox{position:absolute;isolation:isolate;color:var(--ivory);background:#193354;border:3px solid var(--ink);border-radius:10px;box-shadow:inset 0 2px #42638a,0 3px var(--ink),0 6px 14px #08193236;animation:pop .13s ease-out;transform-origin:var(--tip) 100%}
+@keyframes pop{from{opacity:.2;transform:scale(.93) translateY(5px)}}
+#memoBox::after{content:"";position:absolute;bottom:-8px;left:calc(var(--tip) - 10px);width:14px;height:14px;background:#193354;transform:rotate(45deg);box-shadow:3px 3px var(--ink)}
+#memoTitle{display:flex;align-items:center;gap:7px;margin:0;padding-left:12px;height:35px;font-size:14px;line-height:1}
+#memoKey{display:grid;place-items:center;color:var(--ink);font-size:16px;background:var(--ivory);width:23px;height:22px;border-radius:4px;box-shadow:0 2px #d8c9a7}
+#memoClose{position:absolute;top:-3px;right:-3px;display:grid;place-items:center;background:none;border:0;color:#d7e7ff;width:41px;height:40px}
+#memoOptions{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:0 6px}
+#memoOptions button{position:relative;display:grid;justify-items:center;align-content:center;gap:6px;border:none;border-radius:6px;background:none;font-size:12px;height:67px;line-height:1.1;white-space:nowrap;touch-action:none}
+#memoOptions .swatch{display:grid;place-items:center;width:43px;height:35px;background:var(--face);border-radius:5px;box-shadow:inset 0 -4px var(--low),inset 0 3px var(--high),0 0 0 2px var(--ink);color:var(--letter);font-size:19px;padding-bottom:2px}
+#memoOptions button[aria-pressed="true"]{color:var(--lemon)}
+#memoOptions button[aria-pressed="true"] .swatch{outline:2px solid var(--lemon);outline-offset:2px}
+#memoOptions button[data-aim="yes"],#memoOptions button:focus-visible,#memoOptions button:active{background:#3c5980;outline:none}
+#memoOptions button[data-aim="yes"] .swatch,#memoOptions button:focus-visible .swatch{transform:translateY(-2px);outline:2px solid white;outline-offset:2px}
+@media(hover:hover){#memoOptions button:hover,#memoClose:hover{background:#39587e}}
 #ball{width:29px;height:29px;left:0;top:0;opacity:0;z-index:5}
 #typing{position:absolute;opacity:.001;width:1px;height:1px;caret-color:transparent;pointer-events:none;border:none;outline:none;padding:0;font-size:16px;overflow:hidden;z-index:-1;user-select:text;-webkit-user-select:text}
 #fx{z-index:8;overflow:hidden}
@@ -103,6 +120,14 @@ p{margin:.3em 0 .85em}h3{margin:.12em 0 .24em;font-size:1.5rem;line-height:1.3}
 <input id="typing" name="hangul" inputmode="text" lang="ko" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="18" aria-label="기기 한글 키보드로 단어 입력" tabindex="-1">
 </form>
 <div class="sr" role="status" aria-live="polite" id="announcement"></div>
+<div class="sr" id="memoGuide">길게 누르거나 마우스 오른쪽 버튼을 눌러 색을 표시해요.</div>
+<div id="memoLayer" hidden>
+  <section id="memoBox" role="dialog" aria-modal="true" aria-labelledby="memoTitle">
+    <h2 id="memoTitle"><span id="memoKey"></span>색 메모</h2>
+    <button id="memoClose" aria-label="색 메모 닫기" type="button"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M2 2L16 16M2 16L16 2"/></svg></button>
+    <div id="memoOptions"></div>
+  </section>
+</div>
 </main>
 <dialog id="modal" aria-labelledby="dialogTitle">
 <div class="modalTop"><h2 id="dialogTitle"></h2><button id="close" aria-label="닫기" autofocus><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M2 2L16 16M2 16L16 2"/></svg></button></div>
@@ -207,7 +232,7 @@ const Pitch = (() => {
     const cycle=Math.floor(offset/items.length);
     return shuffle(items,0x57A3B38D+cycle)[offset-cycle*items.length];
   }
-  function fresh(word) { return {word, plays:[], draft:'', hint:false}; }
+  function fresh(word) { return {word, plays:[], draft:'', hint:false, marks:{}}; }
   function result(g) {
     if(g.plays.includes(split(g.word)))return 'win';
     return g.plays.length>=6 ? 'loss' : '';
@@ -677,8 +702,22 @@ const Dugout=(()=>{
     [paper,'#ddcda9','#fffef6',ink],
     ['#667994','#42546f','#8b9cb5',white],
     ['#ffbd32','#db8523','#ffdc68','#39270a'],
-    ['#3bd287','#139e68','#80f5b4','#093933']
+    ['#3bd287','#139e68','#80f5b4','#093933'],
+    ['#80c6ff','#438ed5','#c1e6ff','#0d325d']
   ];
+  // These labels are for the player's own notes only. No answer or score is used here.
+  const marks=[
+    {name:'지우기',symbol:''},
+    {name:'없음',symbol:'O'},
+    {name:'다른 자리',symbol:'B'},
+    {name:'자리 일치',symbol:'S'},
+    {name:'후보',symbol:'?'}
+  ].map((mark,i)=>({...mark,colors:tone[i]}));
+  function palette(L,key){
+    const w=Math.min(302,L.w-16),h=112,center=round(key.x+key.w/2);
+    const x=lohi(8,center-round(w/2),L.w-w-8);
+    return {x,y:key.y-h-11,w,h,tip:lohi(12,center-x,w-12)}
+  }
   const played=['#dce7f6','#91aaca','#f8fbff',ink];
   const icons={
     help:['....########....','..############..','..###......####.','..###......####.','..........####..','........#####...','......#####.....','......###.......','......###.......','................','......###.......','......###.......'],
@@ -941,12 +980,13 @@ const Dugout=(()=>{
       const size=round(lohi(12,Math.min(mw/(t.length*.90+3.1),infoH*.354),18));
       keycap('type',ix,iy,mw,infoH,tone[0],6,Math.max(2,round(infoH*.052)),3);
       let extra=!L.native&&!tiny&&showExample&&!state.hint&&mw>=257?size*4.2:0;
-      const two=tiny&&showExample&&!state.hint&&infoH>=45;
+      const tip=!L.native&&state.plays.length>0&&!state.draft&&!state.hint&&!Object.keys(state.marks).length;
+      const two=(tiny&&showExample&&!state.hint&&infoH>=45)||tip;
       let baseY=cy-(two?8:0);
       const textX=round(ix+mw*.5+size*.85-extra*.5);
       symbol('key',textX-size*(t.replace(/ /g,'').length*.44+1.21),baseY,round(size*1.25),'#294b78');
       label(t,textX,baseY,size,ink);
-      if(two)label('예) 구름  ㅣ  ㄱㅜㄹㅡㅁ',ix+mw*.5,cy+10,lohi(11,mw*.086,13),'#536181');
+      if(two)label(tip?'길게 눌러 색 메모':'예) 구름  ㅣ  ㄱㅜㄹㅡㅁ',ix+mw*.5,cy+10,lohi(11,mw*.086,13),'#435a76');
       if(extra){box(ix+mw-size*4.6,cy-size*.45,2,size*.9,'#ded3b6'); label('예) 구름',ix+mw-size*2.38,cy,size*.86,'#536684')}
       hit('type',L.native?'게임 자판으로 전환':'기기 키보드로 입력',ix,iy,mw,infoH);
       const hx=ix+mw+spacing,hc=hx+hintW/2;
@@ -970,7 +1010,8 @@ const Dugout=(()=>{
         const base=rows[i][j],id=base.length>1?base:'letter-'+base,letter=ui.shift&&Pitch.shift[base]||base;
         const a=round(kx+j*unit),b=round(ky+i*(kh+kg)),width=round(kx+(j+(id==='enter'?2:1))*unit)-kg-a;
         const shifted=ui.shift&&id==='shift',special=base.length>1;
-        const colors=(id==='enter'||shifted)?[yellow,'#dc8a18','#fff595',ink]:special?['#abc8e3','#6a88ac','#d2e6f4',ink]:tone[0];
+        const mark=!special&&state.marks[letter];
+        const colors=(id==='enter'||shifted)?[yellow,'#dc8a18','#fff595',ink]:special?['#abc8e3','#6a88ac','#d2e6f4',ink]:tone[mark||0];
         const keyY=b+kh/2-(ui.press===id?-2:1);
         const rad=round(lohi(4,width*.13,7)),d=round(lohi(3,kh*.09,6));
         keycap(id,a,b,width,kh,colors,rad,unit<45?2:3,d);
@@ -982,20 +1023,29 @@ const Dugout=(()=>{
         } else {
           const fs=lohi(16,Math.min(kh*.45,width*.62),27);
           const small=Pitch.shift[base];
-          label(letter,a+width/2,keyY+(small&&unit>40?2:0),fs,colors[3]);
-          if(small&&unit>=40){
-            const secondary=ui.shift?base:small;
-            label(secondary,a+width*.77,b+kh*.224,lohi(9,unit*.192,12),'#536888')
+          const secondary=small&&(ui.shift?base:small),alt=secondary&&state.marks[secondary];
+          const topY=b+lohi(8,kh*.205,12)+(ui.press===id?2:0);
+          const size=lohi(8,Math.min(unit*.21,kh*.21),11);
+          label(letter,a+width/2,keyY+(mark||alt||small&&unit>=40?Math.min(3,kh*.065):0),fs,colors[3]);
+          if(mark)label(marks[mark].symbol,a+size*.94,topY,size,colors[3]);
+          if(alt){
+            const sx=a+width-size*.97;
+            path(sx-size*.64,topY-size*.64,size*1.28,size*1.28,2,ink);
+            path(sx-size*.53,topY-size*.53,size*1.06,size*1.06,2,tone[alt][0]);
+            label(secondary,sx,topY,size*.85,tone[alt][3])
+          }else if(small&&unit>=40){
+            label(secondary,a+width*.77,topY,lohi(9,unit*.192,12),mark?colors[3]:'#536888')
           }
         }
         let title={enter:'제출',shift:ui.shift?'기본 자판':'쌍자음과 ㅒ, ㅖ',erase:'한 칸 지우기'}[base]||letter;
+        if(mark)title+=', 내 메모 '+marks[mark].name;
         hit(id,title,a-kg/2,b-kg/2,width+kg,kh+kg)
       }
     }
     layer('keyboard');
     return {layers,buttons,centers};
   }
-  return {draw,layout,icon}
+  return {draw,layout,icon,marks,palette}
 })();
 if(typeof module!=='undefined')module.exports=Dugout;
 
@@ -1037,6 +1087,10 @@ function resume(key,word,practice=false) {
   }
   game.draft=typeof saved.draft==='string'&&!Pitch.result(game)?Pitch.split(saved.draft).slice(0,5):'';
   game.hint=saved.hint===true;
+  for(const letter of Pitch.allowed){
+    const mark=saved.marks?.[letter];
+    if(Number.isInteger(mark)&&mark>0&&mark<Dugout.marks.length)game.marks[letter]=mark
+  }
   return game;
 }
 let matches=[resume('today',dailyWord),resume('practice',randomWord(null),true)];
@@ -1057,6 +1111,7 @@ function record(game){
 function rollDay(){
   const d=Pitch.day();
   if(d===day||ui.reveal!==null||modal.open)return false;
+  if(!ui.practice)dismissMemo();
   day=d;dailyWord=Pitch.puzzle(answers,d);
   matches[0]=resume('today',dailyWord);
   if(!ui.practice){stopNative();save();notice('새로운 오늘의 경기예요');return true}
@@ -1128,6 +1183,7 @@ function resize(){
   park.style.transform='translate('+Math.round((vv?.offsetLeft||0)+l)+'px,'+Math.round((vv?.offsetTop||0)+t)+'px) scale('+scale+')';
   const id=[w,h,native].join('-');
   if(id===layoutId)return;
+  dismissMemo();
   layoutId=id;
   park.style.width=w+'px';park.style.height=h+'px';
   screenEl.setAttribute('viewBox','0 0 '+w+' '+h);
@@ -1159,11 +1215,16 @@ function render(){
     let btn=nodes.get(id);
     if(!btn){
       btn=document.createElement('button');btn.type='button';btn.dataset.act=id;
+      if(id.startsWith('letter-'))bindMemo(btn);
       btn.addEventListener('pointerdown',e=>{
         if(e.pointerType!=='touch'||(holdNative&&id==='enter'))e.preventDefault();
         unlock()
       });
-      btn.addEventListener('click',e=>{if(e.detail)btn.blur();activate(id)});
+      btn.addEventListener('click',e=>{
+        if(e.detail)btn.blur();
+        if(memo||(e.detail&&skipClick===btn)){e.preventDefault();return}
+        activate(id)
+      });
       hitBox.appendChild(btn);nodes.set(id,btn)
     }
     btn.setAttribute('aria-label',title);
@@ -1174,6 +1235,126 @@ function render(){
   $('history').textContent=(ui.practice?'연습 경기':'오늘의 경기')+' · 자모 다섯 칸, 기회 여섯 번. '+g.plays.map((p,i)=>
     (i+1)+'회 '+Pitch.join(p)+' '+Pitch.describe(Pitch.mark(Pitch.split(g.word),p))
   ).join('. ')+(g.draft?' 입력 중 '+Pitch.join(g.draft):'');
+}
+// Keep tap-to-type and hold-to-mark separate, even when a browser sends a
+// compatibility click after pointerup. Marks are local to the current puzzle.
+const memoLayer=$('memoLayer'),memoBox=$('memoBox'),memoClose=$('memoClose');
+const memoOptions=[3,2,1,4,0].map(i=>{
+  const {name,symbol,colors}=Dugout.marks[i];
+  const el=document.createElement('button');
+  el.type='button';el.dataset.mark=String(i);el.setAttribute('aria-label',name);
+  const icon=symbol||'<svg width="22" height="18" viewBox="0 0 22 18">'+Dugout.icon('erase',11,9,20)+'</svg>';
+  el.innerHTML='<span class="swatch" aria-hidden="true" style="--face:'+colors[0]+';--low:'+colors[1]+';--high:'+colors[2]+';--letter:'+colors[3]+'">'+icon+'</span>'+name;
+  el.addEventListener('click',()=>setMemo(i));
+  $('memoOptions').appendChild(el);
+  return el
+});
+const holdDelay=410;
+let memo=null,holding=null,skipClick=null;
+function cancelHold(){
+  if(!holding)return;
+  clearTimeout(holding.timer);
+  skipClick=holding.btn;
+  holding=null
+}
+function dismissMemo(){
+  cancelHold();
+  if(!memo)return;
+  const {btn,keyboard}=memo;
+  memo=null;
+  memoLayer.hidden=true;
+  btn.setAttribute('aria-expanded','false');
+  if(keyboard)btn.focus({preventScroll:true});
+  else if(document.activeElement===memoClose||memoOptions.includes(document.activeElement))document.activeElement.blur()
+}
+function setMemo(index){
+  if(!memo||rollDay())return;
+  const {letter}=memo;
+  if(index)ui.game.marks[letter]=index;
+  else delete ui.game.marks[letter];
+  dismissMemo();
+  save();render();note(index?765:408,.07,.025);
+  announce(letter+(index?' 색 메모, '+Dugout.marks[index].name:' 메모 지움'))
+}
+function showMemo(btn,keyboard=false){
+  if(memo||btn.hidden||modal.open||ui.reveal!==null||Pitch.result(ui.game)||rollDay())return;
+  const id=btn.dataset.act,base=id.slice(7),letter=ui.shift&&Pitch.shift[base]||base;
+  const key=stage.buttons.find(item=>item.id===id);
+  if(!key)return;
+  const {x,y,w,h,tip}=Dugout.palette(layout,key);
+  const mark=ui.game.marks[letter];
+  memo={btn,letter,keyboard};
+  skipClick=btn;
+  btn.setAttribute('aria-expanded','true');
+  $('memoKey').textContent=letter;
+  place(memoBox,x,y,w,h);
+  memoBox.style.setProperty('--tip',tip+'px');
+  for(const choice of memoOptions){
+    choice.dataset.aim='no';
+    choice.setAttribute('aria-pressed',String(+choice.dataset.mark===mark))
+  }
+  memoLayer.hidden=false;
+  const selected=memoOptions.find(b=>+b.dataset.mark===mark);
+  (selected||memoOptions[0]).focus({preventScroll:true});
+  note(617,.065,.02)
+}
+function bindMemo(btn){
+  btn.setAttribute('aria-haspopup','dialog');
+  btn.setAttribute('aria-controls','memoBox');
+  btn.setAttribute('aria-expanded','false');
+  btn.setAttribute('aria-describedby','memoGuide');
+  btn.addEventListener('pointerdown',e=>{
+    if(e.button!==0||e.isPrimary===false||memo||modal.open||ui.reveal!==null||Pitch.result(ui.game))return;
+    cancelHold();skipClick=null;
+    const current={btn,id:e.pointerId,x:e.clientX,y:e.clientY};
+    holding=current;
+    current.timer=setTimeout(()=>{if(holding===current)showMemo(btn)},holdDelay);
+    try{btn.setPointerCapture(e.pointerId)}catch{}
+  });
+  btn.addEventListener('contextmenu',e=>{
+    e.preventDefault();
+    if(!memo)showMemo(btn)
+  });
+  btn.addEventListener('keydown',e=>{
+    if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){
+      e.preventDefault();e.stopPropagation();showMemo(btn,true)
+    }
+  })
+}
+function memoAt(e){
+  const target=document.elementFromPoint(e.clientX,e.clientY);
+  return memoOptions.find(b=>b.contains(target))
+}
+window.addEventListener('pointermove',e=>{
+  if(!holding||e.pointerId!==holding.id)return;
+  if(!memo){
+    if(Math.hypot(e.clientX-holding.x,e.clientY-holding.y)>14)cancelHold();
+    return
+  }
+  const aim=memoAt(e);
+  for(const button of memoOptions)button.dataset.aim=button===aim?'yes':'no'
+},true);
+window.addEventListener('pointerup',e=>{
+  if(!holding||e.pointerId!==holding.id)return;
+  clearTimeout(holding.timer);
+  holding=null;
+  if(!memo)return;
+  // Let go in place and tap a color, or slide directly onto one and lift.
+  const aim=memoAt(e);
+  if(aim)setMemo(+aim.dataset.mark)
+},true);
+window.addEventListener('pointercancel',e=>{if(holding?.id===e.pointerId)cancelHold()},true);
+window.addEventListener('blur',dismissMemo);
+memoClose.addEventListener('click',dismissMemo);
+memoLayer.addEventListener('click',e=>{if(e.target===memoLayer)dismissMemo()});
+memoLayer.addEventListener('contextmenu',e=>e.preventDefault());
+function memoKeydown(e){
+  if(e.key==='Escape'){e.preventDefault();dismissMemo();return}
+  if(!['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Tab'].includes(e.key))return;
+  e.preventDefault();
+  const items=e.key==='Tab'?[...memoOptions,memoClose]:memoOptions;
+  const step=e.shiftKey||['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;
+  items[(items.indexOf(document.activeElement)+step+items.length)%items.length].focus({preventScroll:true})
 }
 function clearMessage(){
   clearTimeout(messageId);ui.message=ui.error=''
@@ -1225,7 +1406,7 @@ function newTraining(){
   choose(true)
 }
 function choose(practice){
-  stopNative();closeModal();clearMessage();
+  dismissMemo();stopNative();closeModal();clearMessage();
   ui.practice=practice;ui.shift=false;ui.press=null;overflow=false;
   save();resize();render();
   note(523,.09,.025);note(740,.11,.026,.055);
@@ -1233,7 +1414,7 @@ function choose(practice){
   if(practice&&!ui.game.plays.length&&!ui.game.draft)notice('연습은 아무 자모나 5개!',false,2000)
 }
 function activate(id) {
-  if(modal.open||ui.reveal!==null)return;
+  if(memo||modal.open||ui.reveal!==null)return;
   unlock();
   if(rollDay())return;
   if(id==='type'){if(holdNative)stopNative();else startNative();return}
@@ -1292,7 +1473,8 @@ function confetti(){
 }
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function submit(){
-  if(ui.reveal!==null||modal.open||Pitch.result(ui.game))return;
+  if(memo||ui.reveal!==null||modal.open||Pitch.result(ui.game))return;
+  cancelHold();
   unlock();
   if(rollDay())return;
   if(overflow){invalid('자모가 5개를 넘었어요');return}
@@ -1368,6 +1550,7 @@ input.addEventListener('compositionend',()=>{compose=false;readNative()});
 input.addEventListener('input',readNative);
 $('imeForm').addEventListener('submit',e=>{e.preventDefault();if(!compose&&holdNative)submit()});
 window.addEventListener('keydown',e=>{
+  if(memo){memoKeydown(e);return}
   if(modal.open||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.target===input){
     if(e.key==='Escape'){e.preventDefault();stopNative()}
@@ -1392,7 +1575,7 @@ window.addEventListener('keydown',e=>{
   }
 });
 document.addEventListener('paste',e=>{
-  if(modal.open||holdNative||ui.reveal!==null||Pitch.result(ui.game))return;
+  if(memo||modal.open||holdNative||ui.reveal!==null||Pitch.result(ui.game))return;
   const raw=e.clipboardData?.getData('text')||'';
   const value=Pitch.split(raw.trim());
   if(!value)return;
@@ -1402,6 +1585,7 @@ document.addEventListener('paste',e=>{
 });
 const action=(id,text,primary=false)=>'<button class="action'+(primary?' primary':'')+'" data-choice="'+id+'">'+text+'</button>';
 function openModal(title,html){
+  dismissMemo();
   stopNative();clearMessage();ui.shift=false;
   $('dialogTitle').textContent=title;
   content.innerHTML=html;
@@ -1429,6 +1613,7 @@ function help(){
     '<div class="sample"><div class="totalsPreview"><b class="c3">'+strike+'</b><b class="c2">'+ball+'</b><b class="c1">'+out+'</b></div>'+cubes(sample)+'</div></div>'+
     '<div class="rules"><i class="c3">S</i><b>자리 일치</b><span>자모와 위치가 모두 맞아요.</span><i class="c2">B</i><b>다른 자리</b><span>자모는 맞고 위치가 달라요.</span><i class="c1">O</i><b>없음</b><span>정답에 없거나 개수가 넘쳐요.</span></div>'+
     '<p class="explain">어떤 자모가 맞았는지는 직접 추리해요.<br>초록 숫자가 5가 되면 성공!</p>'+
+    '<p class="example"><b>자판에 색 메모 남기기</b><br>자모를 길게 누른 뒤 색을 골라 보세요.<br>다시 길게 누르면 바꾸거나 지울 수 있어요.<br>PC에서는 마우스 오른쪽 버튼도 돼요.</p>'+
     '<div class="notes"><p>같은 자모는 정답에 나온 횟수만큼만 세요. 위치가 맞는 자모를 먼저 세고 남은 자모를 비교해요.</p><p><b>오늘의 경기</b>는 매일 밤 12시(한국 시간)에 바뀌어요. 게임 사전에 있는 단어만 제출할 수 있어요.</p><p><b>연습 경기</b>에서는 자모 다섯 개를 자유롭게 시도해 보세요. 정답은 항상 실제 단어예요.</p><p>ㅘ는 ㅗ와 ㅏ 두 칸, ㄲ은 한 칸이에요. 쌍자음과 ㅒ·ㅖ는 자판 왼쪽 아래의 시프트 키로 입력해요.</p><p>입력창을 누르면 기기 자판으로 쓸 수 있어요. PC에서는 한글과 영문 두벌식 모두 돼요.</p></div>'+
     '<div class="actions">'+(canTry?action('sample','거울 넣어 보기'):'')+action('close','확인',true)+'</div>')
 }
@@ -1504,7 +1689,7 @@ window.addEventListener('resize',requestSize);
 window.visualViewport?.addEventListener('resize',requestSize);
 window.visualViewport?.addEventListener('scroll',requestSize);
 window.addEventListener('pageshow',requestSize);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollDay();requestSize()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dismissMemo();else{rollDay();requestSize()}});
 setInterval(rollDay,30000);
 Ballpark.logo().paint($('brand'));Ballpark.ball().paint($('ball'));
 try{$('icon').href=$('ball').toDataURL()}catch{}
