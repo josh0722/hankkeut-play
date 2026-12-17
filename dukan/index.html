@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f6ef">
+<title>두칸 · 두 글자 한글 퍼즐</title>
+<style>:root{
+  --ink:#202b25;--paper:#fffef9;--green:#128660;--gold:#bc7600;--grey:#89928e;
+  --mint:#deF7e9;--size:clamp(61px,8.65vh,78px);--line:#d9ded6;
+  font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+  color:var(--ink);background:#f6f5ee;font-synthesis:none;
+}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{
+  min-height:100svh;background-image:radial-gradient(#323c2910 .85px,transparent 1px);
+  background-size:16px 16px;letter-spacing:-.025em;
+}
+button,input{color:inherit;font:inherit;letter-spacing:inherit;background:none;border:0;padding:0}
+button{font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid #237bb9;outline-offset:3px}
+button:disabled{cursor:default}
+[hidden],.symbols{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+svg{display:block}
+button svg,h1 svg,.entry>svg,.icon{width:22px;height:22px;flex-shrink:0;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.hit{color:var(--green)}.near{color:var(--gold)}.miss{color:var(--grey)}
+.page{max-width:980px;padding:clamp(16px,4vh,48px) 34px 14px;margin:auto}
+header,.brand,nav,.sheet-head,.tools,h1,#hint,.intro,.example,.sample,.legend,.legend span,.entry,#choices,.key-row,.submit,footer,.counter,.eyebrow,.details,.mini{display:flex;align-items:center}
+header{gap:18px;padding-bottom:18px;border-bottom:2px solid var(--ink);margin-bottom:clamp(18px,3.5vh,34px)}
+.brand{gap:14px;margin-right:auto}
+.brand svg{width:98px}
+.brand span{font-weight:750;color:#47554d;font-size:15px}
+nav{border:1.8px solid var(--ink);border-radius:25px;padding:3px;background:var(--paper)}
+nav button{font-size:14px;padding:9px 19px;line-height:1.15;border-radius:20px}
+nav [aria-pressed="true"]{background:var(--ink);color:white}
+.icon-button,#clear{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#help svg{width:30px;height:30px;stroke-width:1.8}
+main{display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:auto auto;gap:14px clamp(28px,5vw,62px);align-items:center}
+.sheet{
+  grid-row:1 / span 2;background:var(--paper);border:2px solid var(--ink);border-radius:24px;
+  box-shadow:0 5px 0 var(--ink);padding:18px 22px 16px;align-self:stretch;display:flex;flex-direction:column;
+}
+.sheet-head{justify-content:space-between;gap:6px;border-bottom:1.5px dashed #cdd4cb;padding-bottom:14px}
+h1{gap:7px;font-size:17px;font-weight:800;white-space:nowrap}
+h1 svg{width:19px;height:19px}
+.tools{gap:2px}
+#hint{padding:7px 11px 7px 8px;gap:4px;border:1.5px solid;border-radius:100px;background:#fff0b3;font-size:13px;min-height:33px;white-space:nowrap}
+#hint svg,#restart svg{width:17px;height:17px}
+#hint:disabled{background:#ffeea0;opacity:1}
+.board{display:flex;flex-direction:column;gap:clamp(5px,.8vh,9px);padding:18px 0 13px;flex:1;justify-content:space-evenly}
+.row,.pair{display:flex;justify-content:center;align-items:center}
+.row{position:relative;gap:10px}
+.position,.more{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font:700 14px/1 ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:#9aa29d}
+.position.playing{color:var(--ink);background:#ffda65;border:1.5px solid var(--ink);box-shadow:0 1.5px var(--ink)}
+.more{color:#74827a}
+.more svg{width:18px;height:18px}
+.pair{gap:9px}
+.tile{
+  position:relative;width:var(--size);aspect-ratio:1;display:grid;place-items:center;
+  background:#f6f7f2;border:1.7px solid #dce1d9;border-radius:15px;overflow:hidden;
+}
+.letter{width:78%;height:78%}
+.active .tile{background:#fff;border:2px solid var(--ink);box-shadow:0 2.5px var(--ink)}
+.active .tile.cursor{background:#e0f7eb;border-color:#167b5f;box-shadow:0 2.5px #167b5f}
+.cursor:empty::before{content:"";height:47%;width:3px;background:var(--green);border-radius:2px;animation:blink 1.25s steps(1) infinite}
+.played .tile,.example .tile,.details .tile{background:white;border-color:#c9d1ca}
+.played .exact,.details .exact{background:#e8f8ee;border:2px solid var(--green)}
+.tail-needed::after{content:"";position:absolute;bottom:5%;width:38%;border-bottom:2px dashed var(--green)}
+.counter{justify-content:center;gap:8px;font-size:14px;font-weight:600;color:#65716a;height:23px}
+.counter b{color:var(--ink)}
+.counter svg{width:18px;height:18px}
+.counter button{text-decoration:underline;text-underline-offset:3px}
+.guide{align-self:end}
+.intro{justify-content:space-between;gap:4px;padding:0 0 17px}
+.eyebrow{gap:8px;color:#127655;font-size:14px;font-weight:800;margin-bottom:9px}
+.eyebrow i{width:9px;height:9px;border-radius:50%;background:#1baa76;box-shadow:0 0 0 4px #269b6e18;margin-left:4px}
+h2{font-size:clamp(24px,3.3vw,35px);line-height:1.22;font-weight:850;letter-spacing:-.055em;word-break:keep-all}
+.intro p:last-child{font-size:16px;line-height:1.6;color:#536058;font-weight:550;margin-top:10px;word-break:keep-all}
+.mascot{width:40%;max-width:198px;overflow:visible}
+.example{border:1.5px dashed #a0aaa2;border-radius:15px;background:#fffef9d9;gap:16px;padding:14px 16px;font-size:15px;line-height:1.6;word-break:keep-all}
+.sample{gap:5px;flex-shrink:0}
+.sample .tile{width:48px;border-radius:9px}
+.sample-note{font-size:14px;color:#526057}
+.sample-note b{font-weight:850}
+.controls{align-self:start}
+.legend{justify-content:center;gap:26px;padding:10px 0 18px}
+.legend span{gap:7px;font-size:14px;font-weight:700}
+.legend i{width:14px;height:14px;border-radius:4px;background:currentColor}
+.legend i.near{background:#eba925}
+.pad{background:#e5eae3;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:21px;padding:14px}
+.entry{gap:10px;padding:0 10px;margin:0 0 13px;height:43px;font-size:16px;border:1.5px solid #c0c8bf;border-radius:10px;background:var(--paper)}
+.entry:focus-within{border-color:#18835f;box-shadow:0 0 0 1px #18835f}
+.entry>svg{color:#66736b}
+#typing{width:100%;min-width:0;flex:1;font-size:17px;font-weight:700;outline:none}
+#typing::placeholder{font-weight:500;font-size:15px;color:#727e73}
+#choices{justify-content:flex-end}
+#choices button{font-size:15px;color:#126b51;line-height:1.9;white-space:nowrap;padding:0 10px;border-left:1px solid var(--line)}
+#clear{width:24px;height:24px;flex-shrink:0;color:#6c7970}
+#clear svg{width:17px;height:17px}
+.keyboard{display:grid;gap:8px}
+.key-row{gap:5px;justify-content:center}
+.key,.submit,.action{
+  display:grid;place-items:center;position:relative;height:clamp(40px,5.5vh,50px);font-weight:750;
+  background:var(--paper);border:1.5px solid var(--ink);border-radius:9px;box-shadow:0 2px 0 var(--ink);
+  font-size:20px;color:var(--ink);transition:transform .08s,background-color .2s;
+}
+.key{width:calc((100% - 45px)/10);flex-shrink:0}
+.key.utility{width:calc(15% - 4px);background:#cdd6cf}
+.key.hit,.key.shifted,.submit,.action{background:#167a57;color:white}
+.key.near{background:#ffcf5c}
+.key.miss{background:#929c96;color:#202b25}
+.key small{position:absolute;top:2px;right:4px;font-size:9px;font-weight:600;opacity:.7;line-height:1}
+.submit,.action{display:flex;justify-content:center;width:100%;margin-top:13px;gap:8px;font-size:17px}
+.submit svg{width:18px;height:18px}
+footer{margin-top:28px;justify-content:space-between;color:#69736b;font-size:12px;font-weight:500}
+footer button{font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:5px}
+#status{pointer-events:none;position:fixed;top:18%;left:50%;transform:translateX(-50%);background:var(--ink);color:white;font-size:15px;line-height:1.5;font-weight:650;white-space:nowrap;padding:12px 20px;border-radius:14px;box-shadow:0 5px 16px #25392e21;z-index:5}
+#status:empty{display:none}
+dialog{color:var(--ink);background:var(--paper);width:min(412px,calc(100vw - 30px));padding:30px;border:2px solid var(--ink);border-radius:22px;box-shadow:0 5px var(--ink);max-height:88dvh}
+dialog::backdrop{background:#20312970;backdrop-filter:blur(3px)}
+#dismiss{position:absolute;right:13px;top:13px}
+#content h2{font-size:25px;margin-bottom:15px;padding-right:20px}
+#content p,#content li{font-size:15px;line-height:1.7;word-break:keep-all}
+#content ul{padding-left:20px}
+#content .legend{padding:19px 0;gap:18px}
+#content .sample{justify-content:center}
+#content .sample .tile{width:68px}
+#content .details{justify-content:center;gap:24px;margin:20px auto;text-align:center}
+.details .tile{width:96px;margin-bottom:10px}
+.mini{gap:4px;justify-content:center}
+.mini span{font-size:19px;font-weight:800}
+#content pre{font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#content .answer{font-size:38px;letter-spacing:.05em;font-weight:850;color:var(--green);text-align:center;margin:12px 0 18px}
+#content .result{text-align:center}
+#content .action{height:48px;margin-top:22px}
+@media(hover:hover){
+  .key:hover,.action:hover,.submit:hover{filter:brightness(.97);transform:translateY(-1px)}
+  .icon-button:hover,.more:hover,#choices button:hover,nav button[aria-pressed=false]:hover{background:#26382d0e}
+  #hint:enabled:hover{background:#ffe57a}
+}
+.key:active,.submit:active,.action:active,.key.pressed{transform:translateY(2px);box-shadow:none}
+@keyframes blink{0%,70%,100%{opacity:1}71%,99%{opacity:0}}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+.fresh .tile,.revealed{animation:pop .25s ease-out}
+.wrong{animation:shake .23s linear}
+@media(max-width:900px){
+  .page{padding-left:22px;padding-right:22px}
+  main{gap:12px 28px}
+  .sheet{padding-left:14px;padding-right:14px}
+  .row{gap:6px}
+  .example{padding:12px;gap:12px}
+  .sample .tile{width:40px}
+  .sample-note{font-size:13px}
+  .mascot{width:35%}
+  .intro p:last-child{font-size:15px}
+}
+@media(min-width:761px) and (max-height:765px){
+  .page{padding-top:12px}
+  header{margin-bottom:14px;padding-bottom:9px}
+  .brand svg{width:83px}
+  .mascot{width:33%}
+  .intro{padding-bottom:10px}
+  .intro p:last-child{margin-top:5px;font-size:15px}
+  .intro h2{font-size:29px}
+  .eyebrow{margin-bottom:4px}
+  .example{padding:9px 13px}
+  .legend{padding:6px 0 12px}
+  .sheet{padding-top:12px;padding-bottom:9px}
+  .sheet-head{padding-bottom:9px}
+  .board{padding:10px 0}
+  footer{margin-top:15px}
+}
+@media(max-width:760px){
+  :root{--size:clamp(43px,calc((100svh - 370px - clamp(102px,15svh,138px) - env(safe-area-inset-bottom,0px))/6),72px)}
+  .page{max-width:520px;padding:8px 12px max(12px,env(safe-area-inset-bottom))}
+  header{padding-bottom:8px;margin-bottom:11px;gap:9px;border-width:1.5px}
+  .brand svg{width:75px}
+  .brand span,.guide,footer{display:none}
+  nav{padding:2px;border-width:1.5px}
+  nav button{padding:8px 13px;font-size:13px}
+  #help{width:31px;height:31px}
+  #help svg{width:26px;height:26px}
+  main{display:block}
+  .sheet{padding:8px 14px 10px;border-radius:18px;box-shadow:0 3px var(--ink)}
+  .sheet-head{padding-bottom:7px}
+  h1{font-size:15px}
+  h1 svg{width:17px;height:17px}
+  #hint{font-size:12px;min-height:30px;padding:5px 10px}
+  #restart{height:30px}
+  .board{gap:5px;padding:9px 0 4px}
+  .row{gap:13px}
+  .tile{border-radius:calc(var(--size)*.19)}
+  .position{font-size:12px;width:26px;height:26px}
+  .more{width:26px}
+  .counter{height:20px;font-size:13px;margin-top:3px}
+  .legend{padding:13px 0 9px;gap:22px}
+  .legend span{font-size:13px;gap:5px}
+  .legend i{width:12px;height:12px;border-radius:3px}
+  .pad{padding:9px;border-radius:16px;box-shadow:0 3px var(--ink)}
+  .entry{height:35px;margin-bottom:8px;gap:7px;padding:0 7px}
+  .entry>svg{width:19px}
+  #typing{font-size:16px}
+  #typing::placeholder,#choices button{font-size:14px}
+  #choices button{padding:0 7px}
+  .keyboard{gap:6px}
+  .key-row{gap:4px}
+  .key{width:calc((100% - 36px)/10);height:clamp(34px,5svh,46px);font-size:18px;border-radius:7px}
+  .key small{font-size:8px;top:1px;right:2px}
+  .key.utility{width:calc(15% - 3px)}
+  .key svg{width:20px}
+  .submit{height:39px;margin-top:9px;font-size:16px}
+  .active .tile{box-shadow:0 1px var(--ink)}
+  .active .tile.cursor{box-shadow:0 1px #167b5f}
+  #content .legend{gap:14px}
+  dialog{padding:24px}
+}
+@media(max-width:760px) and (max-height:760px){
+  :root{--size:clamp(37px,calc((100svh - 409px - env(safe-area-inset-bottom,0px))/6),62px)}
+  header{margin-bottom:7px;padding-bottom:5px}
+  .brand svg{width:65px}
+  .sheet{padding:5px 12px}
+  .board{gap:4px;padding:6px 0}
+  .sheet-head{padding-bottom:4px}
+  .counter{margin:0;height:17px}
+  .counter{display:none}
+  .legend{padding:10px 0 7px}
+  .key{height:34px}
+  .submit{height:35px}
+}
+@media(max-width:760px) and (max-height:640px){
+  header{padding-bottom:3px}
+  .page{padding-top:4px}
+  .entry{height:30px;margin-bottom:6px}
+  .legend{padding:8px 0 4px}
+  .pad{padding:7px}
+  .key{height:31px}
+  .board{gap:3px}
+}
+@media(max-width:370px){
+  .page{padding-left:7px;padding-right:7px}
+  .row{gap:9px}
+  #choices button{padding:0 5px;font-size:13px}
+  #choices button:nth-child(4){display:none}
+  .key{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.5q-1.6 1-1.6 2.1M12 17h.01"/></symbol>
+  <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9zM10 21h4M12 16v-5l-2-2m2 2 2-2"/></symbol>
+  <symbol id="redo" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 .8 6M4 4v6h6"/></symbol>
+  <symbol id="erase" viewBox="0 0 24 24"><path d="M8 4h12q2 0 2 2v12q0 2-2 2H8L1 12zM11 9l6 6m-6 0 6-6"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9h-5v8H8v-8z"/></symbol>
+  <symbol id="enter" viewBox="0 0 24 24"><path d="M20 5v10H4m6-6-6 6 6 6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18M8 16h2"/></symbol>
+  <symbol id="keys" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+</svg>
+<div class="page">
+  <header>
+    <div class="brand" aria-label="두칸">
+      <svg viewBox="0 0 104 59" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="3.2" stroke-linejoin="round">
+          <g transform="rotate(-7 27 29)"><rect x="4" y="5" width="46" height="47" rx="10" fill="#ffce4e"/>
+            <path d="M37 16H17v11h20M13 34h28M27 34v10" fill="none" stroke-width="4.8" stroke-linecap="round"/></g>
+          <g transform="rotate(6 76 27)"><rect x="52" y="5" width="46" height="47" rx="10" fill="#88dfb9"/>
+            <path d="M61 16h12v13m-12-7h12m8-9v18m0-9h7M65 34v8h20" fill="none" stroke-width="4.5" stroke-linecap="round"/></g>
+        </g>
+      </svg>
+      <span>두 글자 한글 퍼즐</span>
+    </div>
+    <nav aria-label="문제 선택">
+      <button id="daily" aria-pressed="true">오늘의 문제</button>
+      <button id="practice" aria-pressed="false">연습</button>
+    </nav>
+    <button class="icon-button" id="help" aria-label="게임 방법" title="게임 방법"><svg><use href="#question"/></svg></button>
+  </header>
+  <main>
+    <section class="sheet" aria-label="낱말 맞히기">
+      <div class="sheet-head">
+        <h1 id="puzzle"></h1>
+        <div class="tools">
+          <button class="icon-button" id="restart" aria-label="다른 연습 문제" title="다른 연습 문제" hidden><svg><use href="#redo"/></svg></button>
+          <button id="hint"><svg><use href="#bulb"/></svg><span>주제 힌트</span></button>
+        </div>
+      </div>
+      <div class="board" id="board"></div>
+      <div class="counter" id="counter"></div>
+    </section>
+    <aside class="guide">
+      <div class="intro">
+        <div>
+          <p class="eyebrow"><i></i><span id="edition">오늘의 두칸</span></p>
+          <h2>어떤 두 글자일까요?</h2>
+          <p>여섯 번 안에 낱말을 맞혀 보세요.<br>자음과 모음의 색이 단서예요.</p>
+        </div>
+        <svg class="mascot" viewBox="0 0 210 160" aria-hidden="true">
+          <ellipse cx="110" cy="144" rx="81" ry="7" fill="#dcded1"/>
+          <g fill="none" stroke="#202921" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M86 112q11 17-12 23m52-24q-6 11 7 23" stroke-width="6"/>
+            <path d="M77 130q-22 0-20 12 11 4 29-1l-2-8zm51 1-1 10q20 6 29 1 1-12-21-12z" fill="#26332d"/>
+            <path d="M60 76q-17 15-27-4" stroke-width="6"/>
+            <path d="M32 80q-17 1-19-11 0-5 6-4-10-10-6-13 5-5 14 6-3-11 3-11 6-1 8 15 4 12-6 18z" fill="#fffef8" stroke-width="3.5"/>
+            <g transform="rotate(-8 98 75)">
+              <rect x="55" y="31" width="97" height="90" rx="23" fill="#efa725"/>
+              <rect x="48" y="25" width="97" height="90" rx="23" fill="#ffcf4e"/>
+              <path d="M63 45q2-7 12-8" stroke="#fff1b0" stroke-width="6"/>
+              <path d="M77 60v8m36-8v8" stroke-width="7"/>
+              <path d="M83 79q12 18 23 0"/>
+              <path d="M63 75h7m49 0h7" stroke="#f59054" stroke-width="7"/>
+            </g>
+            <path d="M133 88q9 18 29 9" stroke-width="6"/>
+            <g transform="rotate(21 165 75)">
+              <path d="M155 113V28q0-5 5-5h11q5 0 5 5v85l-11 22z" fill="#75d6ab"/>
+              <path d="M155 40V28q0-5 5-5h11q5 0 5 5v12z" fill="#ff917b"/>
+              <path d="M155 46h21m-10 2v59" stroke-width="3"/>
+              <path d="M155 112l6-4 5 4 5-4 5 4-11 23z" fill="#ffedc7" stroke-width="3"/>
+              <path d="M162 128h6l-3 7z" fill="#26332d"/>
+            </g>
+            <path d="M139 93q2-12 19-10 12 3 6 10 5 7-2 10-1 7-15 5-10-4-8-15z" fill="#fffef8" stroke-width="3.5"/>
+            <path d="M157 92l7 1m-9 7 7 2M34 26l-9-8m19 2-2-12M17 37l10 1" stroke-width="3"/>
+            <path d="M145 5q2 12 13 13-11 2-13 13-2-11-13-13 11-1 13-13zM26 107q1 9 10 10-9 2-10 10-2-8-10-10 8-1 10-10z" fill="#90dbb4" stroke-width="2.7"/>
+          </g>
+        </svg>
+      </div>
+      <div class="example">
+        <div class="sample" id="sample"></div>
+        <div><p>정답이 <b>구름</b>일 때 <b>거울</b>을 쓰면</p>
+          <p class="sample-note"><b class="hit">ㄱ</b>은 제자리, <b class="near">ㅜ</b>와 <b class="near">ㄹ</b>은 다른 자리에 있어요.</p>
+        </div>
+      </div>
+    </aside>
+    <section class="controls" aria-label="입력">
+      <div class="legend"><span><i class="hit"></i>제자리</span><span><i class="near"></i>다른 자리</span><span><i class="miss"></i>없음</span></div>
+      <div class="pad">
+        <div class="entry">
+          <svg><use href="#keys"/></svg>
+          <input type="text" id="typing" aria-label="두 글자 낱말 입력" placeholder="두 글자 낱말 입력" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" enterkeyhint="done" lang="ko">
+          <div id="choices"></div>
+          <button id="clear" aria-label="입력 지우기" hidden><svg><use href="#close"/></svg></button>
+        </div>
+        <div class="keyboard" id="keyboard"></div>
+        <button class="submit" id="submit">입력하기<svg><use href="#enter"/></svg></button>
+      </div>
+    </section>
+  </main>
+  <footer><span>두칸 &nbsp;·&nbsp; 프로토타입</span><button id="credits">낱말 자료</button></footer>
+</div>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="reader" class="sr" aria-live="polite"></div>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <button id="dismiss" aria-label="닫기" class="icon-button"><svg><use href="#close"/></svg></button>
+  <div id="content"></div>
+</dialog>
+<script>const vocabulary = {"topics":{"감자":"먹거리","수박":"먹거리","사과":"먹거리","딸기":"먹거리","레몬":"먹거리","석류":"먹거리","매실":"먹거리","키위":"먹거리","토란":"먹거리","소금":"먹거리","과자":"먹거리","만두":"먹거리","호박":"먹거리","우엉":"먹거리","마늘":"먹거리","양파":"먹거리","해물":"먹거리","미역":"먹거리","버섯":"먹거리","문어":"먹거리","굴비":"먹거리","보쌈":"먹거리","갈비":"먹거리","어묵":"먹거리","김치":"먹거리","초밥":"먹거리","라면":"먹거리","짜장":"먹거리","국수":"먹거리","순대":"먹거리","우동":"먹거리","조림":"먹거리","부침":"먹거리","치킨":"먹거리","피클":"먹거리","도넛":"먹거리","빙수":"먹거리","사탕":"먹거리","음료":"먹거리","시럽":"먹거리","젤리":"먹거리","식초":"먹거리","잡채":"먹거리","소면":"먹거리","후식":"먹거리","야식":"먹거리","파전":"먹거리","초장":"먹거리","수육":"먹거리","녹차":"먹거리","홍차":"먹거리","오곡":"먹거리","기린":"동물","사슴":"동물","상어":"동물","물개":"동물","거북":"동물","참새":"동물","악어":"동물","염소":"동물","거위":"동물","나방":"동물","꽃게":"동물","백조":"동물","송어":"동물","수달":"동물","낙타":"동물","멸치":"동물","장어":"동물","복어":"동물","참치":"동물","연어":"동물","하늘":"자연","구름":"자연","태양":"자연","바람":"자연","노을":"자연","겨울":"자연","여름":"자연","가을":"자연","날씨":"자연","더위":"자연","추위":"자연","안개":"자연","새벽":"자연","아침":"자연","저녁":"자연","번개":"자연","바위":"자연","수풀":"자연","새싹":"자연","산소":"자연","지진":"자연","지층":"자연","가뭄":"자연","사막":"자연","장마":"자연","폭우":"자연","이슬":"자연","계곡":"자연","해변":"자연","늪지":"자연","그늘":"자연","하천":"자연","폭포":"자연","봄비":"자연","태풍":"자연","우박":"자연","거품":"자연","보석":"자연","잔디":"자연","산호":"자연","혜성":"자연","열매":"자연","장미":"자연","씨앗":"자연","잎새":"자연","열대":"자연","새순":"자연","향기":"자연","수건":"생활용품","이불":"생활용품","침대":"생활용품","담요":"생활용품","치약":"생활용품","가위":"생활용품","단추":"생활용품","매듭":"생활용품","바늘":"생활용품","지갑":"생활용품","가발":"생활용품","반지":"생활용품","팔찌":"생활용품","렌즈":"생활용품","가방":"생활용품","우산":"생활용품","수첩":"생활용품","거울":"생활용품","상자":"생활용품","탁자":"생활용품","의자":"생활용품","사전":"생활용품","종이":"생활용품","편지":"생활용품","서랍":"생활용품","의류":"생활용품","향수":"생활용품","사진":"생활용품","막대":"생활용품","모빌":"생활용품","봉투":"생활용품","망치":"생활용품","전구":"생활용품","난로":"생활용품","로봇":"생활용품","커튼":"생활용품","접시":"생활용품","그릇":"생활용품","냄비":"생활용품","국자":"생활용품","도장":"생활용품","벽지":"생활용품","집게":"생활용품","자석":"생활용품","기름":"생활용품","그물":"생활용품","수통":"생활용품","리본":"생활용품","바퀴":"생활용품","줄자":"생활용품","단지":"생활용품","철사":"생활용품","친구":"사람","가족":"사람","엄마":"사람","아들":"사람","언니":"사람","동료":"사람","형제":"사람","어른":"사람","남자":"사람","여성":"사람","소년":"사람","사람":"사람","부인":"사람","손자":"사람","손녀":"사람","자식":"사람","선수":"사람","의사":"사람","작가":"사람","화가":"사람","학자":"사람","시인":"사람","천사":"사람","형사":"사람","공주":"사람","용사":"사람","시민":"사람","주민":"사람","고객":"사람","사장":"사람","주인":"사람","이웃":"사람","신부":"사람","농부":"사람","모델":"사람","요정":"사람","노인":"사람","신사":"사람","선배":"사람","천재":"사람","도둑":"사람","조상":"사람","애인":"사람","학교":"장소·건물","대학":"장소·건물","교실":"장소·건물","회사":"장소·건물","동네":"장소·건물","거실":"장소·건물","부엌":"장소·건물","주택":"장소·건물","마을":"장소·건물","지역":"장소·건물","고향":"장소·건물","시골":"장소·건물","숙소":"장소·건물","서점":"장소·건물","등대":"장소·건물","터널":"장소·건물","항구":"장소·건물","교회":"장소·건물","대문":"장소·건물","교문":"장소·건물","본가":"장소·건물","입구":"장소·건물","출구":"장소·건물","창고":"장소·건물","호텔":"장소·건물","공터":"장소·건물","마당":"장소·건물","계단":"장소·건물","실내":"장소·건물","해안":"장소·건물","강가":"장소·건물","시장":"장소·건물","주방":"장소·건물","지붕":"장소·건물","농구":"스포츠","축구":"스포츠","수영":"스포츠","족구":"스포츠","경기":"스포츠","승리":"스포츠","시합":"스포츠","대회":"스포츠","우승":"스포츠","골대":"스포츠","골프":"스포츠","탁구":"스포츠","씨름":"스포츠","낚시":"스포츠","경주":"스포츠","기록":"스포츠","벤치":"스포츠","체력":"스포츠","장비":"스포츠","후반":"스포츠","승부":"스포츠","승마":"스포츠","예선":"스포츠","체육":"스포츠","미술":"문화·놀이","그림":"문화·놀이","예술":"문화·놀이","소설":"문화·놀이","독서":"문화·놀이","예능":"문화·놀이","시집":"문화·놀이","음표":"문화·놀이","악보":"문화·놀이","리듬":"문화·놀이","박자":"문화·놀이","전시":"문화·놀이","조각":"문화·놀이","동요":"문화·놀이","구경":"문화·놀이","장기":"문화·놀이","바둑":"문화·놀이","게임":"문화·놀이","퀴즈":"문화·놀이","마술":"문화·놀이","마법":"문화·놀이","구슬":"문화·놀이","딱지":"문화·놀이","놀이":"문화·놀이","소풍":"문화·놀이","여행":"문화·놀이","취미":"문화·놀이","휴일":"문화·놀이","문자":"문화·놀이","자음":"문화·놀이","모음":"문화·놀이","단어":"문화·놀이","동시":"문화·놀이","우화":"문화·놀이","제목":"문화·놀이","무늬":"문화·놀이","추억":"문화·놀이","연주":"문화·놀이","모험":"문화·놀이","퍼즐":"문화·놀이","팽이":"문화·놀이","행사":"문화·놀이","악기":"문화·놀이","장르":"문화·놀이","지휘":"문화·놀이","일기":"문화·놀이","축제":"문화·놀이","마음":"몸과 마음","가슴":"몸과 마음","무릎":"몸과 마음","이빨":"몸과 마음","주먹":"몸과 마음","감기":"몸과 마음","기침":"몸과 마음","기분":"몸과 마음","느낌":"몸과 마음","사랑":"몸과 마음","우정":"몸과 마음","기억":"몸과 마음","고민":"몸과 마음","표정":"몸과 마음","실수":"몸과 마음","화해":"몸과 마음","후회":"몸과 마음","용기":"몸과 마음","기쁨":"몸과 마음","자랑":"몸과 마음","의지":"몸과 마음","위로":"몸과 마음","용서":"몸과 마음","기운":"몸과 마음","소화":"몸과 마음","시력":"몸과 마음","양보":"몸과 마음","자신":"몸과 마음","다짐":"몸과 마음","짜증":"몸과 마음","아픔":"몸과 마음","상처":"몸과 마음","날짜":"시간","오늘":"시간","내일":"시간","지금":"시간","오전":"시간","요일":"시간","주말":"시간","올해":"시간","내년":"시간","과거":"시간","시간":"시간","처음":"시간","나중":"시간","시험":"학교생활","공부":"학교생활","문제":"학교생활","숙제":"학교생활","수학":"학교생활","영어":"학교생활","국어":"학교생활","교육":"학교생활","언어":"학교생활","수업":"학교생활","지식":"학교생활","발표":"학교생활","과제":"학교생활","배움":"학교생활","대답":"학교생활","시작":"일상","속도":"일상","길이":"일상","높이":"일상","숫자":"일상","가격":"일상","해결":"일상","정리":"일상","규칙":"일상","기준":"일상","정보":"일상","도착":"일상","택시":"일상","교통":"일상","고장":"일상","기회":"일상","소식":"일상","실패":"일상","모임":"일상","감사":"일상","도움":"일상","기념":"일상","주문":"일상","반대":"일상","사실":"일상","의미":"일상","경제":"일상","사회":"일상","인구":"일상","순서":"일상","계산":"일상","판매":"일상","봉사":"일상","모습":"일상","모양":"일상","수입":"일상","우편":"일상","안내":"일상","이름":"일상","인사":"일상","대화":"일상","비밀":"일상","공기":"일상","준비":"일상","신호":"일상","노력":"일상","도전":"일상","소문":"일상","두부":"먹거리","우유":"먹거리","포도":"먹거리","자두":"먹거리","배추":"먹거리","고기":"먹거리","호두":"먹거리","고추":"먹거리","두유":"먹거리","치즈":"먹거리","버터":"먹거리","조개":"먹거리","홍합":"먹거리","달걀":"먹거리","간장":"먹거리","된장":"먹거리","쌈장":"먹거리","설탕":"먹거리","소스":"먹거리","김밥":"먹거리","냉면":"먹거리","짬뽕":"먹거리","군밤":"먹거리","꿀떡":"먹거리","찹쌀":"먹거리","국밥":"먹거리","송편":"먹거리","팥죽":"먹거리","팝콘":"먹거리","간식":"먹거리","점심":"먹거리","고래":"동물","사자":"동물","토끼":"동물","오리":"동물","노루":"동물","여우":"동물","나비":"동물","하마":"동물","소라":"동물","까치":"동물","타조":"동물","개미":"동물","매미":"동물","해마":"동물","꿀벌":"동물","공룡":"동물","펭귄":"동물","황소":"동물","들쥐":"동물","표범":"동물","원앙":"동물","물범":"동물","백곰":"동물","수탉":"동물","바다":"자연","나무":"자연","모래":"자연","파도":"자연","우주":"자연","지구":"자연","호수":"자연","은하":"자연","우물":"자연","둥지":"자연","들판":"자연","강물":"자연","햇살":"자연","봄날":"자연","별빛":"자연","달빛":"자연","눈꽃":"자연","단풍":"자연","빗물":"자연","물결":"자연","벚꽃":"자연","꽃잎":"자연","햇빛":"자연","산길":"자연","천둥":"자연","불꽃":"자연","밀물":"자연","썰물":"자연","동굴":"자연","폭풍":"자연","눈길":"자연","강산":"자연","모자":"생활용품","바지":"생활용품","비누":"생활용품","시계":"생활용품","베개":"생활용품","휴지":"생활용품","마루":"생활용품","우비":"생활용품","구두":"생활용품","치마":"생활용품","카드":"생활용품","고무":"생활용품","비닐":"생활용품","도마":"생활용품","빨대":"생활용품","수도":"생활용품","유리":"생활용품","토시":"생활용품","수저":"생활용품","소파":"생활용품","옷장":"생활용품","안경":"생활용품","필통":"생활용품","연필":"생활용품","연장":"생활용품","신발":"생활용품","장갑":"생활용품","양말":"생활용품","책상":"생활용품","찻잔":"생활용품","벽돌":"생활용품","물컵":"생활용품","밥솥":"생활용품","선물":"생활용품","문턱":"생활용품","창문":"생활용품","꽃병":"생활용품","안대":"생활용품","지퍼":"생활용품","칫솔":"생활용품","아빠":"사람","아기":"사람","아이":"사람","누나":"사람","오빠":"사람","부모":"사람","부부":"사람","가수":"사람","영웅":"사람","마녀":"사람","동생":"사람","형님":"사람","학생":"사람","선생":"사람","경찰":"사람","군인":"사람","임금":"사람","사촌":"사람","친척":"사람","국민":"사람","손님":"사람","도시":"장소·건물","가게":"장소·건물","거리":"장소·건물","나라":"장소·건물","공원":"장소·건물","공항":"장소·건물","병원":"장소·건물","식당":"장소·건물","극장":"장소·건물","정원":"장소·건물","상점":"장소·건물","도로":"장소·건물","시내":"장소·건물","광장":"장소·건물","농장":"장소·건물","궁궐":"장소·건물","공장":"장소·건물","골목":"장소·건물","건물":"장소·건물","다리":"장소·건물","미로":"장소·건물","무대":"장소·건물","은행":"장소·건물","야구":"스포츠","배구":"스포츠","유도":"스포츠","운동":"스포츠","등산":"스포츠","출발":"스포츠","결승":"스포츠","관중":"스포츠","응원":"스포츠","득점":"스포츠","홈런":"스포츠","캠핑":"스포츠","노래":"문화·놀이","가요":"문화·놀이","영화":"문화·놀이","만화":"문화·놀이","피리":"문화·놀이","무용":"문화·놀이","그네":"문화·놀이","요리":"문화·놀이","기타":"문화·놀이","보드":"문화·놀이","공연":"문화·놀이","풍선":"문화·놀이","음악":"문화·놀이","연극":"문화·놀이","방학":"문화·놀이","한글":"문화·놀이","편집":"문화·놀이","인형":"문화·놀이","나팔":"문화·놀이","신문":"문화·놀이","색칠":"문화·놀이","낱말":"문화·놀이","머리":"몸과 마음","허리":"몸과 마음","어깨":"몸과 마음","눈썹":"몸과 마음","눈물":"몸과 마음","얼굴":"몸과 마음","미소":"몸과 마음","웃음":"몸과 마음","행복":"몸과 마음","걱정":"몸과 마음","건강":"몸과 마음","감정":"몸과 마음","관심":"몸과 마음","희망":"몸과 마음","소원":"몸과 마음","슬픔":"몸과 마음","손목":"몸과 마음","발목":"몸과 마음","심장":"몸과 마음","동심":"몸과 마음","발등":"몸과 마음","손등":"몸과 마음","발끝":"몸과 마음","만족":"몸과 마음","어제":"시간","오후":"시간","미래":"시간","새해":"시간","하루":"시간","밤낮":"시간","한낮":"시간","설날":"시간","명절":"시간","생일":"시간","평일":"시간","방금":"시간","순간":"시간","한밤":"시간","역사":"학교생활","과학":"학교생활","성적":"학교생활","졸업":"학교생활","점수":"학교생활","교복":"학교생활","짝꿍":"학교생활","체험":"학교생활","학년":"학교생활","학급":"학교생활","공책":"학교생활","분필":"학교생활","칠판":"학교생활","정답":"학교생활","질문":"학교생활","실험":"학교생활","연습":"학교생활","기차":"일상","버스":"일상","지도":"일상","메모":"일상","전화":"일상","번호":"일상","소리":"일상","마차":"일상","약속":"일상","물건":"일상","생활":"일상","집안":"일상","운전":"일상","저축":"일상","습관":"일상","안전":"일상","출근":"일상","퇴근":"일상","산책":"일상","휴식":"일상","전철":"일상","방법":"일상","간판":"일상","왕관":"일상","열쇠":"일상"},"familiar":["고래","기차","모래","미래","미로","기로","기초","고리","고치","고기","서류","기사","기부","마늘","마을","하늘","가을","서리","시루","그네","조개","호두","강물","장미","딸기","산타","학교","토끼","마리","아기","보리","사자","바위","유리","바다","초코","치즈","야구","우주","바지","가루","모자","초밥","반지","아빠","일기","사과","소녀","여행","가방","무지","연필","꽃잎","방울","농구","단추","나비","나무","나이","등대","돼지","오리","소리","라면","요리","거리","가게","이름","선물","구름","버섯","포도","과자","감자","편지","물개","상어","나팔","배추","거미","거품","지구","화가","눈물","노래","공룡","구두","소금","가시","서기","머리","가위","가로","세로","도로","기도","우산","아이","수박","여우","도마","부채","요가","피자","노트","시계","가지","피리","기린","우유","키위","호수","가수","화분","비누","기름","산책","골목","풍선","달빛","별빛","사슴","부리","개미","연어","기계","귀리","김치","다리","보석","카레","짜장","새우","모기","그물","꼬리","고추","레몬","제비","오이","매미","노루","햇살","눈꽃","꽃길","겨울","여름","반달","조각","이불","얼음","가죽","부엌","쿠키","카페","추억","타자","종이","고무","그림","바람","두부","도넛","유자","마차","미술","소풍","선생","자두","구리","구슬","고삐","미소","밤비","미역","칠판","집게","운동","과일","지갑","한글","거울","항구","해초","반복","마법","우표","타조","치타","국물","공주","사탕","자음","모음","별명","별장","햇빛","수건","지도","동굴","뱃살","도장","노을","달력","감기","천사","병원","자석","허리","갈비","만두","안경","단어","하루","로봇","용기","기와","기타","요청","자라","연기","나사","참치","우비","거위","야자","부자","한끗","리듬","음표","족구","체조","장갑","틈새","바늘","매듭","새해","거실","하마","여유","소라","시소","최고","이끼","수리","수레","터널","거북","칼날","주먹","하트","포크","겨자","전기","고지","서점","모임","신발","체리","공원","사막","호박","사진","날씨","양파","간판","마당","의자","사전","치마","단풍","후추","열차","가재","소파","전화","물병","수영","울음","무대","여왕","송이","바퀴","꼬마","가족","도서","물결","무릎","태양","잔디","음료","신호","기지","기자","미대","기대","산길","불길","기구","구멍","친구","숲속","밀크","소바","컵밥","타코","소다","와플","치맥","라떼","라임","꿀잠","꿀물","팝콘","케첩","핫팩","와인","콜라","크림","택배","모텔","호텔","성냥","풀잎","억새","갈대","갯벌","버스","보스","귀지","콧물","꽃집","꽃게","생쥐","악어","복어","장어","붕어","금빛","금색","홍합","안주","영어","저금","국밥","국수","베개","식빵","꿀떡","벌떼","빙수","인형","예보","비옷","롤빵","새싹","헬스","필통","수달","짝꿍","토핑","낚시","양말","손등","생일","늑대","폭우","우박","해님","꽃밭","집밥","새집","치킨","육회","매실","카누","썰매","보트","불꽃","퇴근","출근","버터","목욕","팝송","만화","레슨","주황","주스","커피","새벽","커플","낙엽","다트","드론","웹툰","이모","구독","퍼즐","텐트","캠핑","샤워","피구","마트","뉴스","정원","해변","꿀밤","쇼핑","게임","키링","덕후","펭귄","판다","곰탕","건빵","광어","호떡","꽃말","물컵","콩국","멍게","군밤","도시","눈썹","숲길","털실","셀카","엄지","달걀","대추","백조","지퍼","리본","책방","소원","서핑","파도","조카","고모","보물","놀이","영상","키스","탁구","샴푸","피망","푸딩","리뷰","연패","요정","굿즈","리그","댓글","힌트","링크","클릭","퀴즈","대전","이사","연차","약국","경로","목적","특급","매점","쿠폰","팬심","채팅","실내","대결","떡국","시럽","달밤","파전","밥집","등교","하교","귀가","추석","봄비","봄날","밤길","어묵","실력","성공","승리","카드","중복","도전","식사","동전","공책","공항","교실","교문","교복","교재","과목","과학","국어","국기","강의","강당","강변","고향","골대","꽃병","꿀벌","낙서","눈빛","눈길","메뉴","문구","문학","명찰","대학","다방","대문","대화","독서","독학","동화","동물","동요","동네","책상","책장","서랍","수업","수학","수첩","숙제","성적","시간","시험","어제","역사","입학","자습","지리","창문","청소","출석","책값","축제","학기","학원","학생","학점","한문","행사","학년","합격","방학","교장","교대","박사","선배","후배","문장","문제","답안","정답","오답","풀이","방석","재료","일등","질문","과제","교시","오전","오후","저녁","아침","점심","오늘","내일","모레","다음","주말","평일","요일","월급","계절","일상","순간","기념","명절","연휴","주간","야간","연말","보름","부모","아들","남매","남편","동생","부부","사촌","삼촌","누나","오빠","언니","엄마","손자","이웃","손녀","장남","장녀","애인","단짝","어른","아내","부인","사람","소년","여자","남자","청년","어깨","얼굴","콧등","코끝","코털","이마","입술","입안","발등","피부","치아","가슴","이빨","근육","손목","발목","몸통","발끝","손끝","손톱","발톱","눈가","심장","눈병","기침","기분","감정","행복","웃음","사랑","걱정","관심","기쁨","화해","약속","비밀","미움","소망","기적","희망","행운","자유","평화","만족","소식","환영","칭찬","고백","긴장","농담","장난","자랑","응원","도움","축하","실패","결심","목표","생각","기억","기회","이유","진심","감사","노력","질투","욕심","다짐","느낌","거짓","시선","마음","표현","애정","고생","결혼","말투","꿈속","공작","까치","낙타","참새","숭어","표범","말벌","염소","비버","암소","천둥","잉어","물소","해마","문어","나방","물범","날개","둥지","어항","사료","깃털","벌레","멸치","대게","갈치","꽁치","전복","낙지","넙치","가축","황소","파리","간식","김밥","계란","구이","그릇","깻잎","나물","녹차","냄비","당근","대파","된장","망고","메밀","멜론","모과","밥상","반찬","볶음","분식","쌀밥","생선","생수","소스","식초","설탕","순대","쌈장","식탁","식당","식품","송편","쌀떡","우동","육수","음식","요구","잡채","젤리","전골","조림","질감","짬뽕","채소","참깨","참외","초장","튀김","파이","팥죽","홍차","해물","떡집","빵집","국자","수저","접시","찻잔","주방","쟁반","가스","식칼","수프","찌개","간장","장독","오븐","양념","우엉","뷔페","녹두","빨대","효모","배달","계곡","그늘","뿌리","들판","들꽃","번개","벚꽃","분수","빗물","빙하","시골","안개","언덕","연못","자연","재해","정글","바닥","하천","해안","행성","폭포","풍경","폭풍","태풍","물길","사철","동쪽","북쪽","남쪽","서쪽","왼쪽","풀밭","매화","튤립","수풀","모종","장마","대지","고원","지진","눈발","풍차","하양","검정","빨강","파랑","노랑","보라","연두","초록","분홍","남색","은색","갈색","흰색","회색","색깔","색상","빛깔","밤색","구경","광장","고속","건물","길이","극장","도심","도착","도보","매장","시장","회사","은행","우편","주차","주유","지하","지상","지붕","표지","횡단","휴가","휴식","차량","택시","전철","운전","차선","트럭","화물","하차","공사","교통","이동","인도","통로","주인","현관","계단","수도","화장","욕실","가구","침대","장롱","전등","전구","가전","방문","세탁","벽지","욕조","창가","화재","정리","다락","월세","전세","옥상","탁자","주택","식구","공기","코트","셔츠","열쇠","벨트","스키","잠옷","한복","패션","옷장","향수","팔찌","소매","잠바","무늬","가발","장식","주름","비닐","세수","공연","가사","대사","마술","문자","박자","방송","배우","밴드","발레","배경","소설","작가","작곡","시인","악기","악보","음악","음성","영화","연주","예술","작품","전시","춤꾼","필름","물감","연극","관객","색칠","회화","조명","오락","무용","멜로","공포","주연","감독","화면","음향","유행","소품","골프","경기","기록","규칙","대회","선수","축구","배구","심판","코치","패배","점수","체력","투수","결승","우승","수비","공격","포기","연습","자세","호흡","조깅","등산","체육","상자","주사","바둑","장기","순위","상대","제한","숫자","차례","방법","시작","종료","속도","초기","초대","광고","가격","공장","계산","계좌","기술","기준","고객","금액","기업","경제","금융","교환","내용","도구","대표","동료","문서","물건","바탕","부서","사업","사무","사원","소개","상품","실수","인사","자료","자리","정보","직장","직원","주소","직업","주문","제품","지출","창고","책임","통장","출발","회의","준비","확인","현금","용돈","상점","할인","판매","세금","이자","수입","수출","명함","번호","일정","메모","저장","화상","파일","암호","통화","충전","연결","검색","채널","인공","기기","버튼","설정","전원","연료","메일","무선","유선","무료","유료","통신","언어","과거","방향","모양","이상","지금","사이","결과","공부","올해","의사","사고","기간","환자","교사","선택","보도","경쟁","고개","성격","가정","건강","시각","표정","지식","검사","치료","업무","전달","내년","작년","냄새","추가","집안","인기","장면","고민","졸업","학습","시도","금지","부장","수술","무리","연락","자녀","구입","관광","감동","취업","고대","소문","시내","스타","불행","습관","형제","물가","순서","전선","노선","맥주","시집","입구","글자","예금","수면","장비","공유","한숨","편집","슬픔","만남","무게","영양","고집","취소","짐승","기둥","녹음","요금","포장","소주","바보","소화","온도","향기","방어","기호","발음","진료","승부","신랑","안방","위로","도중","실망","연애","사방","한자","도둑","취미","녹색","홈런","봉투","피로","마루","박수","건조","날짜","학급","공중","스승","복도","열매","원료","복수","연봉","각오","처방","사연","유산","천재","여가","글씨","취직","친척","명단","재능","감염","변신","담임","기후","예약","햇볕","유혹","한도","판정","황제","촛불","지옥","대꾸","항공","일행","중계","결제","개막","신념","응용","상장","고독","고함","민속","분량","빌딩","외모","보안","혈액","입맛","원망","구간","대우","접수","신장","교훈","해고","조언","부활","국적","득점","상가","비명","조리","양보","철거","혈관","잔치","편입","해양","승객","우물","지연","단장","소환","입원","금속","운행","절약","변명","씨름","소형","열기","작동","위성","예의","평면","신입","낭비","캠프","입력","문법","인쇄","협동","특허","양복","직선","농부","연인","손상","감성","영광","지불","여권","후원","은퇴","흉내","재생","여신","추위","개봉","모형","세트","수고","동상","데뷔","편견","액수","악마","음반","확률","동행","중독","설문","급여","해설","약점","퇴직","여관","가짜","생애","수표","재수","코드","자취","성당","입사","신사","시조","야단","상표","문의","첫날","난리","수명","상사","뚜껑","용도","정문","논술","면제","대장","행진","출간","분자","발급","손질","대리","목록","핑계","곤충","수분","관람","반전","왕자","고수","격려","가상","충고","신인","비결","대왕","예감","수컷","원형","암컷","인체","인증","방영","영문","최악","담장","석탄","서적","벽돌","숙소","비료","세제","출장","기온","시야","화폐","혼합","회전","용량","역전","해답","빨래","강연","선박","천연","이민","엔진","재주","접속","상금","청춘","수동","교정","낭만","패턴","취향","성능","모험","낱말","둘레","삭제","단서","황금","출국","씨앗","요령","앞뒤","외출","멤버","과외","두통","상영","납부","또래","체중","야채","약자","손님","곡식","홍수","실점","농도","수직","불평","관중","속담","민요","길가","괴물","반죽","우정","탈락","열흘","진로","천국","비서","완료","파티","미인","궤도","의상","수거","사표","화살","의류","악수","학부","밤중","입국","치유","도망","단점","막내","공짜","농장","기상","함정","감탄","소음","동창","국산","실습","활기","리더","압축","용지","코너","이별","겸손","학업","매일","정전","더위","수염","앨범","갈래","식욕","복사","왕국","사위","두뇌","경매","몸짓","횟수","커튼","발명","왼손","파워","곡물","최신","이득","미련","손길","각도","수질","두께","찬물","출제","슈퍼","산맥","벌금","위인","예선","봉지","수당","창구","방언","다툼","생략","만세","야외","깃발","절벽","진동","전송","자정","소란","원화","안목","내역","밀도","기증","탈퇴","좌석","착용","재고","자루","급식","체크","추리","연유","사인","면허","금고","동맥","총각","용품","덩치","곡선","유머","재즈","젊음","악몽","물기","집합","흥행","양산","산골","기한","노화","조회","가요","지게","고층","공백","의대","냉동","복장","패스","문항","자매","어선","테마","액체","청각","수확","벽화","가마","장인","호감","복권","적성","면회","관절","속옷","손짓","장터","슬기","삼각","질주","자손","벼락","한약","대본","수평","모금","유아","경사","복구","궁궐","재난","강점","생기","축복","단골","랭킹","출생","훈장","천막","세균","조류","창밖","원작","연꽃","의리","육아","화석","휴일","병실","생강","소름","잡초","평야","학번","내신","토양","전갈","진흙","출동","소감","넓이","명품","티켓","결말","송금","갈증","출구","녹화","구청","흑백","손발","망치","로켓","국화","칼슘","면역","특기","벤치","야생","산수","뒷산","치과","화단","정장","서재","박스","육상","육지","조립","통역","학비","성별","문턱","백지","은하","궁전","국악","예절","월말","약품","헬기","간호","전지","블록","응급","딱지","낮잠","가뭄","설날","수다","국도","삽화","개울","만점","문과","대낮","공터","굴뚝","척추","발판","위쪽","예능","댄스","벼랑","동사","말썽","영하","체온","왕비","후진","위생","함수","깡통","쪽지","동산","자갈","알바","예문","액자","휴지","습기","음력","옆집","퇴장","함성","시속","익명","명상","분장","엽서","배낭","한류","열대","멸종","시력","수육","후식","외식","야식","파닭","닭발","곱창","대창","막창","냉면","면발","덮밥","무침","찜닭","회식","보쌈","족발","쌈밥","곰국","풋콩","완두","콩밥","콩물","콩떡","팥밥","떡밥","식혜","단팥","찐빵","호빵","물엿","찰떡","약과","약밥","한과","찹쌀","백미","현미","잡곡","두유","게살","맛살","새알","꼬막","대합","우럭","대구","명태","황태","북어","도미","굴비","해삼","전어","수조","쥐포","박하","단맛","신맛","쓴맛","버거","머핀","퐁듀","캐슈","모카","말차","토란","비트","연근","부추","냉이","달래","쑥갓","인삼","홍삼","견과","땅콩","살구","감귤","자몽","곶감","석류","앵두","과즙","홍학","황새","백로","양털","비늘","새장","새똥","깃대","둑길","강가","냇물","냇가","꽃씨","꽃빵","봄밤","봄철","한철","한파","폭설","첫눈","밤눈","초원","들길","앞산","돌길","이슬","강풍","수성","금성","화성","목성","토성","혜성","해수","밀물","썰물","화산","빙산","난초","허브","밤꽃","밤알","잎새","치약","칫솔","린스","양치","변기","걸레","면도","물통","주걱","선반","행주","문틈","난방","냉방","난로","공구","못질","담요","장판","양초","외동","형님","신부","불안","설렘","렌즈","코피","충치","두피","양손","배꼽","소독","열병","배탈","퇴원","볼펜","국사","사회","복습","예습","개학","도형","네모","세모","드럼","작사","율동","합창","밤낮","한밤","한낮","한때","분침","초침","정오","탐험","온천","펜션","장화","옷감","원단","백색","지폐","배송","잔돈","잔액","환불","볼링","시합","경주","승패","승자","패자","반칙","알림","계정","출력","고비","안부","주의","잠수","차비","어부","조기","기내","초보","비자","시차","원두","소포","신차","부츠","버그","도트","셰프","샤프","스킨","스팀","시상","초크","의지","사리","오월","팔월","칠월","이월","사월","삼월","시월","일월","구월","은어","효도","효자","튜브","전동","모터","로션","아트","재킷","롤러","스틱","목재","스푼","공통","세계","나라","현재","출신","위치","중심","높이","차이","단위","간격","배열","주제","신문","문화","장점","비행","명사","경우","자신","정도","사실","필요","인간","가능","교육","의미","국가","관계","동안","시대","처음","이번","사용","연구","과정","생활","조사","모습","중요","상황","부분","활동","주장","국민","의원","사건","교수","환경","이해","시민","개발","변화","설명","세상","단체","정책","발전","평가","대상","계획","후보","지원","정신","자체","전체","구조","이용","일반","기관","국내","산업","생산","이날","역할","말씀","참여","지방","일부","수준","방식","기능","규모","포함","관리","조직","능력","입장","인식","투자","효과","진행","생명","반대","영향","마련","해결","대신","분야","성장","가치","발견","행동","형태","단계","강조","경험","작업","회장","다양","경찰","아래","운영","유지","요즘","세기","기본","이론","전통","공간","계속","개념","혼자","동시","대답","증가","시절","제시","판단","비교","의견","제공","전문","정상","시기","업체","공동","신경","조건","인물","집단","예정","자금","이전","전국","의료","주민","적극","차원","태도","강화","사장","부족","현대","현장","위기","공개","차지","주변","외국","논리","옛날","부정","권력","영역","대중","규정","원인","보호","등장","기존","건설","전망","시설","독자","철학","나중","모두","전략","학문","해당","세대","부담","종교","방안","예상","위험","거래","집중","인생","인상","평균","특별","종합","지속","합의","측면","내부","형식","반응","창조","노인","안정","설치","검토","해석","농민","해외","최대","파악","요소","안전","특징","실험","원칙","수행","비용","실제","중앙","고통","질서","보험","독립","발달","계약","협력","근거","담당","전자","임금","구분","사례","대비","상징","고려","재산","거부","주식","종류","서양","공정","그룹","훈련","유명","한계","그날","특성","프로","제작","예산","만약","진실","중간","수단","감소","감각","회복","관점","상승","반영","모델","근본","선정","참석","주위","장애","정확","근무","성과","계기","논란","의도","진출","장소","최초","대출","체험","자원","극복","특수","요인","접근","건축","시즌","상호","논문","인구","상상","센터","며칠","신청","심리","절차","비율","경향","학자","표시","정의","형사","사항","도덕","결론","이하","차별","싸움","통과","제목","불교","원리","보통","참가","소속","규제","소유","권리","장치","개방","가난","토론","자극","의심","교회","파괴","완성","까닭","크기","매체","조성","본질","과장","동기","무역","실현","불법","회원","완전","문명","흐름","비중","한참","눈치","총장","상처","분리","허용","윤리","평소","금리","가입","여인","운명","사물","제안","부탁","평등","소재","수익","본인","직접","언급","신고","배치","제출","투표","균형","농업","군대","신용","무시","절대","긍정","불편","심사","등록","스님","범위","동의","고용","신뢰","효율","수석","어둠","세월","출연","확정","서로","결합","용어","한쪽","장사","선발","재미","농사","남녀","반장","혼란","주가","예전","연속","토지","조화","객관","조심","수요","구축","헌법","잘못","대형","작성","유학","신화","구별","유형","혁신","개최","생존","양식","이성","마디","모순","농촌","개입","불만","재벌","관념","짐작","절반","추정","물론","반발","흥미","연장","정서","인수","조작","근처","식물","계층","진리","대안","교류","화학","탄생","미안","경계","관찰","번역","발행","고급","평생","일치","무기","전공","자격","세포","전면","지점","생태","묘사","구역","욕망","명령","우수","명예","보유","목숨","만일","지정","주부","저자","투명","분기","수정","취급","처지","신분","하락","필자","환상","법칙","폐지","연출","추세","봉사","확장","방지","직후","완화","홍보","이틀","증상","자기","부대","조절","진단","신체","영혼","향상","형편","질환","단지","동일","침묵","공익","유통","진술","매출","소장","우선","채택","진짜","지수","예측","제조","부상","처벌","비극","자동","전날","욕구","제거","노릇","목사","정체","잡지","촬영","축소","예방","입시","유도","대체","아동","정면","완벽","해소","고전","동양","임시","지대","처분","권한","등급","처녀","분양","상식","필수","성질","감시","혜택","시청","공업","바깥","손해","상업","발굴","설득","진화","분노","정지","재단","백성","적응","장군","아픔","매력","희생","대목","일대","육체","충돌","고정","반성","수필","업계","지혜","보상","정기","압력","논쟁","감안","예외","토대","구석","교체","통계","침해","상관","개성","인근","인연","물음","다행","창작","수집","경고","주관","개편","별도","배제","임신","강요","곳곳","협회","대가","군인","악화","중세","여건","달성","심정","창출","초점","존중","추천","부패","연상","진정","직전","대기","덕분","압박","변경","왜곡","기원","극단","외면","고유","채용","연금","비상","생물","변동","한정","근원","허가","환율","구매","창업","펀드","집회","복제","부진","양쪽","통증","출전","감상","작정","온몸","인용","흡수","독특","최선","해체","보관","안내","해명","귀족","상담","신비","초반","청구","점검","약간","복합","부근","석유","보존","단독","방해","최소","대량","확신","시사","답변","운용","전부","믿음","출판","독점","비전","제사","일관","제자","성분","강도","화제","구상","기운","성숙","동작","모색","성명","서민","비유","붕괴","발작","인원","검증","편안","차단","수상","정비","의학","조상","모집","연계","긴급","추상","귀국","판사","도리","영원","일시","순환","경력","출산","오해","피곤","항목","품질","유적","육성","필연","안녕","진입","껍질","부위","찬성","대륙","식량","실명","정식","진전","곤란","응답","연설","차관","귀신","줄기","유물","약사","초월","종목","인격","먹이","사기","이중","각국","폐쇄","안타","법정","너머","후기","애초","단속","이행","공감","연령","먼지","충족","신규","승인","선두","소통","편리","대접","물체","초청","명분","술집","후회","측정","궁극","입증","학과","착각","보건","수치","향후","계열","당황","부각","진영","고도","버릇","실체","인재","존경","절망","염려","탐구","영웅","달러","배려","명칭","정성","보증","팀장","회계","생성","발효","양심","경비","면접","주류","공학","반사","품목","통보","고장","단편","성취","견제","짜증","고사","본능","실업","휴대","대조","징계","경위","포괄","이혼","성실","건립","해군","관여","부품","물리","약물","요새","철도","종일","제일","구호","참고","면적","실감","단기","원시","강사","장르","선호","열정","사흘","임무","자아","장수","주력","지능","섬유","발사","허락","복원","발길","개설","주최","유전","창의","우연","클럽","보조","침체","저축","손실","전설","가공","이치","증세","그중","냉전","오류","사냥","불빛","실행","위장","연수","비례","이슈","코스","용서","추적","요약","교양","좌절","수능","충실","큰일","관측","약화","라인","범주","차림","출입","분포","시비","간섭","승진","섭취","집착","편의","산소","개체","변형","천장","어휘","구단","물량","적합","교감","차장","조국","제국","축적","서명","맥락","예고","지각","청산","예비","왕조","깊이","배출","신중","마감","거주","학위","범인","실용","출시","무한","상인","설비","타격","타인","압도","친절","안쪽","자문","진학","계승","재배","전파","공해","징역","임대","업적","감옥","보람","추측","담보","주거","모범","장래","중년","모방","안심","학술","탈출","복귀","요건","의욕","솜씨","정규","불신","로비","동서","여성","상태","제도","개인","현상","국제","통일","인정","처리","조정","남성","개선","보장","통합","복지","지지","공식","조치","주목","소비","보고","기반","지시","순수","자치","인권","시점","재판","자산","전후","대처","보완","소수","고발","충동","마비","가동","선비","입주","본사","암시","일생","변수","전신","요원","병사","유출","구원","반박","지명","증인","주석","해제","주기","구절","하위","농가","시가","소용","감격","가속","감지","장편","중지","친정","상의","기력","강좌","실종","고립","불량","수강","연승","사치","화합","내장","양도","입수","연예","교차","공상","소동","개통","단식","시련","우상","시세","예언","저주","입대","제보","탐색","뭉치","타입","수소","배신","부두","입체","연재","실물","이점","성금","연도","연고","인내","인심","경유","지역","갈등","작전","성벽","경치","무명","부피","포수","인출","기체","유령","지문","휴학","초안","채점","선장","실기","김장","지인","소방","경호","사슬","구박","시동","오존","배역","전교","윤기","메인","동점","자선","구장","세일","신형","재치","명소","마취","주어","지름","한옥","복학","대피","개업","암기","조교","시구","탐정","직구","제로","기절","미각","반말","교내","모드","미용","경보","황사","통학","모교","수락","타원","답장","도사","부스","점원","구출","수선","목수","식수","냉기","도랑","안장","진도","조끼","타일","조연","파마","안무","목차","요점","철판","센서","투정","고온","시트","공지","안과","기권","정산","노크","중고","온기","개수","완주","호스","방심","고체","과로","차트","방수","검지","감점","음색","찬장","유성","정차","꼬치","인치","확진","네트","레일","초급","동선","상아","방전","오감","보드","시식","반팔","온수","단발","화채","니트","생신","안마","배지","세안","흰자","이발","모이","산호","당구","배트","분모","선불","고막","포트","버너","변장","묘기","초성","카트","산장","트림","독사","냉장","계주","파스","과속","인어","차고","화원","안대","짝수","비커","미라","파래","밀감","중식","완구","민물","저음","고음","홍시","댄서","단소","물새","축가","휴교","토스","빵점","정독","부침","피클","소면","오곡","송어","지층","늪지","새순","막대","모빌","수통","줄자","철사","자식","용사","본가","후반","승마","우화","팽이","지휘","발표","배움","들쥐","원앙","백곰","수탉","강산","토시","밥솥","마녀","동심","방금","분필","왕관"],"other":["김발","금발","흑발","콩밭","텃밭","기미","스프","팬더","덤벨","마블","스캔","소떡","예매","코딩","민트","흔적","개그","진주","너트","턱끝","기치","기수","나루","애기","머루","나리","유희","사지","기재","유람","심볼","비빔","초등","도화","밤새","저번","눈앞","콧대","여치","제왕","고등","소고","휴게","대교","붓꽃","포토","기획","수수","관련","이후","현실","당시","그때","결정","최근","의식","존재","민족","언론","분석","지적","구성","발생","결국","체제","이제","얼마","행위","추진","확대","개혁","검찰","구체","지배","체계","논의","형성","경영","조금","세력","노동","활용","작용","실시","이익","반면","민중","제기","적용","혁명","도입","각종","민주","확보","한편","우려","주체","회담","물질","대책","주요","행정","핵심","소득","공공","추구","제외","실천","벤처","근대","대응","전개","전환","재정","공급","부문","인류","자율","구속","보수","대선","협상","여부","시행","방침","주도","자본","단순","여론","특정","설립","폭력","의혹","선언","상당","민간","영업","이때","투쟁","사내","외교","외부","본격","통제","노조","합리","수용","당장","전제","의무","일종","현지","계급","증거","유일","발언","원래","지급","대북","확산","지향","중단","전반","미군","연대","최종","일제","개정","인력","대립","이외","진보","비난","보편","걸음","위협","좌우","법인","동원","국정","의존","전형","서방","견해","기여","오염","분류","분단","부여","수립","발휘","거대","실질","저항","원장","의문","의장","어미","안보","집행","간부","의회","접촉","무덤","저작","성립","설계","투입","지위","본부","협의","제재","위반","임명","상실","실적","철저","고교","연관","개별","위주","영감","고위","다수","본래","통치","회견","권위","증권","원내","취재","조합","호소","영리","서술","억압","폭발","단일","부처","채권","양상","집권","매각","법안","선고","실장","흥분","전력","일방","신앙","연간","첨단","이달","제약","협정","지분","관료","협조","촉구","증명","항의","유사","실정","초래","총선","여야","기소","사찰","전년","소외","제정","거론","적자","분쟁","거절","보급","출마","도달","구실","양반","공약","정착","양성","국장","업종","질병","여당","원고","파견","고문","내면","성향","주주","치열","촉진","부실","노출","동반","취지","안팎","선진","표준","중시","전용","테러","간접","체결","파업","출범","규범","최저","연방","무장","사안","유치","분열","자국","기법","확립","양국","기금","살림","선전","유발","부당","당초","형상","영장","경선","독재","표면","참조","심화","역량","합병","억제","실무","훼손","제의","국토","사유","신탁","현행","체포","국립","총회","증대","사퇴","매입","무력","증언","관행","취임","중반","임원","사법","당선","감수","지사","혈압","공천","인민","상무","편성","활약","증시","중대","외환","동무","통상","원전","부과","여사","선출","침략","임기","농약","재무","유교","구도","상위","동포","규명","도발","탄핵","신설","의약","내외","격차","빈곤","화자","감당","남부","우울","역설","시중","조항","획득","양자","출현","역대","전적","의복","지침","미만","간직","어음","총재","노사","진상","복식","신임","장악","위축","의의","결의","실태","속성","교전","건전","입법","현안","수지","각자","유기","체질","유가","투기","위상","선임","인지","겨냥","시정","구제","측근","특유","심의","분업","발상","무상","원천","아비","분배","오픈","삼국","학력","명의","공존","급증","대변","임상","초과","방위","가계","구현","일체","비평","자각","정통","결성","총무","근로","투어","일선","일자","지표","분산","허위","타협","현황","대금","주재","대개","법관","부도","유입","쟁점","기인","관습","작자","인종","교과","점유","신속","신세","병역","절감","역학","특검","착수","사설","명제","원조","강력","정직","보전","명시","배상","미스","계장","의뢰","공단","철수","대두","임의","합동","경지","매매","염두","웬일","직무","탄압","중소","문헌","당대","민심","동지","색채","중순","서부","점령","일차","점포","풍요","과시","일원","표명","교섭","저서","서구","당부","전락","사학","인하","재개","흑자","난자","과세","본성","개척","유용","자제","인문","동참","과잉","병력","사단","태아","영토","전역","실상","결단","교원","취득","매수","공세","고시","협박","협약","변혁","청사","부재","최후","천지","우위","즉시","이탈","국면","생계","수습","산물","보충","소지","풍토","문양","동맹","고요","추락","수색","유감","한잔","당내","내각","자질","동정","돌파","육군","원자","권유","정밀","야권","공모","동향","소멸","전직","말기","회수","총괄","정복","중립","장교","백인","계통","설화","중점","옹호","저지","학회","천하","치매","정국","상기","기피","원소","적발","주자","중도","일련","수렴","아까","조약","뇌물","재현","풍자","군수","분할","고찰","업자","부지","상환","부하","타락","범행","탄력","문체","합법","수법","전사","허공","유해","상임","권고","발간","생전","불리","후손","욕설","건의","대행","철회","가장","조세","감축","광경","선명","합류","북부","초조","포착","오줌","국한","적정","구사","유력","의결","유족","상부","가문","부가","직면","방치","유동","선행","시범","공직","파문","입지","파장","단축","당면","저하","폭로","일환","가설","몰락","원수","단정","소요","포럼","한눈","병행","집계","데모","군부","세부","참사","면담","담화","관할","유효","이윤","요법","사면","배정","남용","연초","야기","창립","의례","명문","일각","증진","침범","희곡","영입","도모","무사","몰두","표기","미학","물품","응시","만물","선사","의논","총수","강행","전당","목격","일쑤","단원","재학","유예","전담","납득","성사","제휴","회관","현역","문단","고조","합작","주저","여럿","해상","분해","표출","강경","혼인","경과","회피","용납","호응","동부","이기","특위","당일","석방","신음","정세","수령","고령","현명","문인","장만","창당","공헌","금년","공인","특권","중학","폐기","기세","유래","업소","신성","유신","종말","이닝","행렬","추출","원유","배당","행태","풍속","건국","관세","사명","관장","명목","입찰","지성","분별","인과","총액","지면","특혜","세무","압수","주역","칼럼","수위","주권","퇴진","순경","융합","거지","전무","이식","부유","금품","별개","만성","좌파","고소","일가","수험","행보","연안","비참","완공","상류","증오","외상","동학","보복","뜻밖","이주","분비","정열","간사","포로","뱃속","세속","선도","회상","연맹","전술","낙관","게재","장벽","당원","주임","보육","방황","극도","각성","회동","의제","배포","유의","세련","보살","납치","배분","운반","매개","정황","명성","추산","빈도","공안","조짐","공시","읍내","결함","냉정","장례","허구","승려","대국","조장","타율","육신","동력","성찰","가닥","선포","노후","표본","지체","체면","정화","공략","청탁","습득","자립","자비","대수","우세","외화","사채","토기","상공","간질","뒤쪽","은폐","풍습","무산","팔자","입자","방면","해임","답사","횡령","연행","분화","기단","위력","잔인","외무","위안","복용","공군","치명","재직","표적","은혜","공평","허무","참모","복판","과실","현직","분담","침입","중부","광역","침투","고가","교포","후퇴","무효","수록","차질","도피","합성","시늉","탄소","식민","거액","신하","첨가","정년","사립","흡연","와중","창피","제대","마찰","지목","수시","기성","앵커","관철","막판","일화","파동","절제","언더","시공","강세","지장","기생","해산","대뇌","정계","임용","농성","고뇌","난민","방한","학계","실재","교황","학대","유세","진압","대치","새댁","불황","개조","의거","사관","학살","환원","수급","신축","부친","개시","벼슬","비약","그간","수년","헌신","만기","성경","누적","음주","북핵","기질","참전","아웃","반문","채무","소집","전산","미세","민원","침몰","공제","저승","성의","산문","파산","창설","특사","금전","포용","어조","유역","사양","순결","사형","초석","사격","하부","헌재","연쇄","근래","등기","경관","철강","활자","한창","이의","재촉","예견","채취","민생","재발","용역","번식","타결","여지","실례","권장","계집","청약","하나","승화","토막","원활","실증","광복","자락","기각","술잔","전도","두레","신도","추궁","안면","민영","급속","광기","기색","공문","심층","단행","부수","의아","퇴출","혼돈","공조","윤곽","인접","멸망","사모","통념","소모","매스","치중","출세","복종","면모","우대","반론","억지","제어","미니","도약","쇄신","추방","침착","중견","경직","궁리","묘지","자의","대담","전향","전격","산지","주지","퇴임","논평","누이","매도","실존","간첩","사색","보기","충성","가늠","특집","경련","서열","민정","대칭","발탁","엄두","등판","지형","망각","공방","태세","적대","서사","반항","보강","폭락","불참","고의","신학","외래","서식","의외","정무","양해","발의","파격","납품","교역","화랑","가옥","군주","혐오","체류","계몽","석사","터득","삭감","특색","외곽","열망","외신","재일","경상","원정","가락","소신","무식","시국","개관","품위","농지","수주","사주","보선","원로","무죄","주입","자진","열중","인맥","화두","박탈","불상","서정","수송","돌입","부양","고심","척도","치부","과언","훗날","상속","기습","고난","운하","명심","그린","자사","전경","이면","권익","철폐","석탑","방출","신전","책정","인턴","나열","불가","전진","각지","조종","복무","금기","한시","전차","모욕","천명","단결","외형","연민","좌익","활력","한인","풍조","열거","시일","편향","무당","컬러","재야","실세","에이","이견","몸매","원가","택지","개량","품종","국교","교단","공고","각서","산림","수작","망명","탈당","본선","변질","열성","다원","잠정","지부","신자","반환","여파","중재","규격","공소","휴전","버디","영구","유착","호칭","규율","추이","무심","엑스","왕래","사범","강자","고국","반란","치안","내정","가담","강령","대열","군중","국외","전념","전수","공영","최상","세분","전액","증폭","장부","맹세","일면","일과","촉각","탄식","발령","번영","부호","대여","죄수","발병","차전","발동","경전","가출","호의","위헌","쓸모","골치","반군","전례","정적","직종","지망","토의","내전","종족","터전","청장","마크","조율","도래","전방","쾌감","우호","자처","원서","재건","희극","수호","장착","관례","주행","일명","생사","결실","맞춤","부류","근심","물류","당연","출혈","착취","위탁","문예","쾌락","비위","상봉","위법","유서","상반","염원","우익","파기","파병","통산","법무","보궐","편차","우월","안건","무능","책자","시한","타임","찬반","검거","폭격","내심","연탄","개장","탱크","타수","다발","앞쪽","신상","민사","잡음","심성","급성","횡포","공판","행세","도처","호조","고을","항일","대세","오일","성서","깡패","선동","선천","주검","권총","채집","정점","동경","고참","대검","엉망","가열","여대","성원","분과","존속","정돈","밀집","다정","대입","산모","오만","애국","고아","티비","동결","단면","유죄","열광","낙태","처형","단락","요지","식별","학사","인가","작별","검열","영주","입가","단적","건너","처마","체념","봉쇄","양면","재물","가세","운송","원심","이장","대원","육박","암살","징수","혼수","인명","운항","회생","주시","양극","삽입","몸집","앞날","거처","사조","말초","추모","교직","토로","내력","일손","절정","열등","음양","민감","법령","폐허","뼈대","일당","순화","벽면","분출","미덕","본문","준수","극성","군림","회로","안구","어치","고인","연루","내성","각광","길목","궁중","사신","타점","위조","미혼","대인","이적","세간","격리","호전","비애","대면","피난","밀착","장성","미녀","가명","승점","행방","융자","자백","집값","청자","관청","깔끔","탐사","장담","치욕","수련","외침","숙명","포털","대포","중진","반동","두말","조례","찬양","매사","뒤편","베일","개연","보류","교리","학파","인자","재혼","부착","제압","수긍","하류","주술","상경","파멸","이승","본론","장가","동계","평론","규탄","죄인","인파","기량","원격","황홀","행각","은유","해법","그전","옵션","왕실","저조","얌전","열풍","유추","상생","인성","남측","종자","체내","여타","실전","방과","법규","선인","미달","상주","한방","공황","배척","제동","작물","수신","한몫","정부","정치","전쟁","비판","선거","사상","장관","죽음","국회","수사","정권","총리","사태","담배","위원","해방","피해","혐의","군사","법원","당국","이념","범죄","정당","충격","판결","법률","야당","비리","시위","사망","소송","연합","전투","국방","국경","살해","시체","시신","국군","공산","번지","안수","이력","동북","거인","각계","누리","끼니","모둠","피고","할부","친지","전학","행적","법학","사제","강박","태연","약정","간수","각료","기용","경멸","차창","구애","분간","진통","한탄","자수","백신","합계","국왕","교민","초상","여고","정월","처사","탐욕","광대","이색","선조","근접","발송","반격","신혼","설사","입건","객석","독감","혈연","동방","주선","통곡","독신","호구","일괄","자택","직책","주례","장려","벌판","함량","타령","조형","불의","직관","신원","야심","폐해","수중","환호","최적","회비","대대","애원","위엄","종결","식단","직위","재앙","심신","해킹","혼동","우량","장학","소아","전과","전생","결산","신생","법대","접대","평지","난간","반감","입양","미신","강국","실사","퇴치","제지","극한","장병","입문","오차","신종","해적","고갈","말문","볼일","공채","상륙","수녀","간밤","수의","서문","나날","만인","조업","친분","성형","끈기","문맥","출처","항복","객실","파편","투사","찬사","조선","수배","해경","미모","교제","경청","상향","반도","대령","급락","상소","왕복","절도","몰입","숙박","심야","수여","항해","침실","숨결","장해","입김","상급","비만","총알","진열","만찬","기밀","국고","존엄","작위","파생","정정","워드","단가","인양","완결","사육","고분","수교","황색","사각","양육","감금","서장","전임","걸작","남북","제철","염색","결핍","상체","보답","접종","심경","우측","공습","차등","불허","본관","발부","판례","방사","애착","투신","입금","미화","동거","통행","직물","풍물","광산","목청","보행","언행","방도","물속","위선","산성","해역","진위","창간","말끝","즉석","통지","적립","선별","매진","청원","조롱","허물","비단","비방","편파","채찍","탈세","원한","예배","대권","본연","죄악","선원","금연","서면","주범","가미","체격","유대","멱살","치하","태반","투구","성화","재화","옹기","시판","불씨","장모","블랙","복직","설교","가면","불사","여백","운수","예시","수장","습격","분신","장단","내기","대감","병장","삼진","액션","관내","우회","망신","중력","불변","선의","자형","팬티","비치","태생","경리","원본","소량","극우","참배","기만","명작","변환","제물","매물","도청","관통","병풍","비법","시술","원색","참담","요양","이국","사옥","스윙","전장","등단","누님","별거","계파","피디","소셜","감방","생체","균열","일보","전이","해지","경이","배짱","기행","표절","분권","산재","꼭지","개화","환수","이수","건달","부검","앞장","질책","매너","오지","뒷전","서두","사당","초소","질량","승계","땅값","환각","대의","변비","주일","원금","뮤직","머슴","신작","동인","송곳","귀환","유포","착오","하향","핏줄","천황","각인","알몸","빌미","기동","동문","엔젤","월드","물의","기점","자막","입단","자재","소실","하순","국익","질의","기류","증발","관문","적금","감별","무단","내한","하사","등불","상권","앞길","탑승","여력","재기","기강","슈팅","선교","생동","천정","미팅","체인","메달","순례","반쪽","용인","호적","녹지","임자","안도","뒷면","일터","제복","극치","질소","화백","순회","상회","치장","잔재","빈부","모의","광물","발육","수갑","대동","유화","산화","일간","파행","장작","긍지","술병","사죄","동공","이차","하청","화력","유한","고액","절충","오기","행인","타석","속출","군자","식이","억울","한식","여정","팔뚝","체감","왼발","부동","입상","월경","유린","수심","타도","경연","격화","방패","경품","기종","불능","조서","주심","경악","공수","인칭","섭외","집념","당뇨","청중","도주","울상","박차","주전","악취","당첨","방귀","편법","용모","연동","애교","처신","천상","고물","공대","감회","패전","관용","특보","보약","하드","자판","이양","중위","만사","굴레","수기","총력","세례","나락","연일","포부","소위","점퍼","사교","참패","만료","승차","전분","경감","직감","울림","외과","체구","야근","대부","안일","무례","전율","쿼터","버전","커버","특강","파트","요강","별것","꼴찌","색조","양지","변론","입성","처치","변호","외관","억양","무인","둔갑","박해","하자","화질","낙원","형체","마중","감촉","골절","잡담","탑재","군복","발주","다량","진지","땅속","타운","만년","스쿨","용병","중증","도표","압류","불문","상추","알콜","다운","찰나","밧줄","망상","애로","복부","터치","낙인","직급","개요","발매","더블","감청","몸살","팔짱","대위","중개","관상","누락","울분","공법","낙선","기약","파면","찻집","칼라","발각","샘물","열심","정시","대작","오너","사스","개표","낭송","몰골","군단","상습","장막","재활","변인","플롯","표류","피임","전입","눈알","끝장","월간","개천","통속","코앞","성지","접견","한우","말씨","해직","야수","신병","도령","신령","눈살","악성","당사","유언","전집","구걸","소관","은근","체벌","어림","허상","거장","에프","거사","아가","트집","산적","소질","필기","외고","만능","차도","단상","정수","벌집","육식","미끼","양주","목장","하품","자칭","찬스","쇼크","도민","반경","돌풍","갱신","이남","솔로","돌발","정력","연작","사발","하오","별미","멘트","방화","응징","인질","본의","대공","완치","별일","광선","받침","청주","개원","구형","타파","고충","해발","미행","방랑","점프","알파","포위","하인","해저","행패","코믹","종가","우리","공용","인제","서버","몸값","신당","고질","패널","정가","한길","소총","사살","미궁","독백","갈피","미터","작고","공범","폭주","일품","파국","잉여","친족","얼룩","차남","타구","중상","장로","장승","펌프","회부","파손","자책","트랙","수량","장구","남방","방역","러브","불명","연비","적색","옆방","기척","품격","최강","재연","막말","중형","어필","저가","각색","뇌리","말뚝","지질","결별","다소","큰길","애도","공신","일리","초연","발산","양질","필터","주점","엔화","고졸","차종","손뼉","전가","개국","질타","아부","문집","심기","평판","섭리","만회","실신","친선","본명","토종","천도","맞이","사체","청취","묵인","출하","기아","중성","수구","손주","명물","주정","독선","부산","탐지","가운","암울","담합","호평","전속","위세","굴욕","통째","불복","구미","사직","차로","레벨","가래","일수","모태","악의","청결","물살","습도","환전","사병","밀림","천성","잉크","업주","국감","원문","리드","호기","낭독","복음","재질","붕대","흑색","지뢰","씨디","동태","미제","거취","케이","매치","각본","광부","정색","싱글","숨통","자태","응모","우파","순정","염치","사시","필승","기승","풍년","당기","기전","소로","눈짓","옛말","순차","폭동","루트","벙커","속보","분실","채색","일지","박살","합일","결점","저택","외압","자성","시안","일일","살벌","밀실","정조","판도","태초","계모","장님","계시","관저","속살","공명","영재","한판","전대","분통","보이","근성","돌변","골방","권투","황혼","사또","연세","족보","처가","불운","상병","회한","결사","모녀","청정","부적","하야","미사","흠집","독촉","외가","가망","글귀","야망","도루","발광","어원","허기","반쯤","협찬","지기","낙하","독성","창자","대강","처장","어간","빈손","열의","본체","청색","금물","가차","강호","변덕","명당","침수","졸음","부제","이단","골수","재래","성역","카피","관성","부녀","사극","하수","동족","포격","닥터","전범","쉼터","폭파","자전","밥맛","빌라","대타","저울","가곡","특종","노고","선방","성현","공석","변태","저력","큰집","폭언","입속","난동","포옹","진격","물밑","빈혈","제트","플랜","열도","말미","범벅","온건","평점","궁지","만루","몸속","성대","실리","백발","용의","장날","가람","궁합","샘플","리얼","경륜","동갑","어장","횃불","동성","하강","첼로","로고","법도","식성","대승","외도","역경","일개","거물","영정","잇몸","측은","강철","구명","칭호","만원","참말","거만","댕기","코팅","첨부","집사","철새","격상","종점","술값","박쥐","에스","모시","신예","피겨","수로","벌이","체형","요술","알밤","고명","도의","호도","졸지","오색","개교","순찰","미남","적기","마님","기합","패망","취침","색감","종북","도배","막장","박동","괄호","대졸","혼신","열전","화법","묘미","색소","데이","첫발","묶음","유혈","수렁","격돌","출원","포즈","배색","지네","상제","국학","사복","까페","정진","온돌","화약","귓가","엄살","재회","화풍","석양","콘솔","폐암","습지","스텝","이과","각하","별세","우애","만국","블루","벼룩","타의","헐값","성미","사별","방장","화로","판국","모함","사의","드림","물증","모독","국조","선체","소인","포켓","오물","밤샘","치사","눈매","읽기","안색","날인","부귀","빅뱅","낙마","스펙","동감","강정","진땀","공복","게시","평행","경정","상해","증서","의정","모친","오인","절상","방류","질색","감량","가해","철근","실형","징병","탈법","동승","국보","팔목","보컬","민가","반기","집터","용건","독방","와이","차체","양가","오열","문신","다큐","아첨","일렬","법석","대란","멘토","청문","유독","무신","좌표","대일","입점","해운","백서","한기","평안","심술","움집","송장","닷컴","복리","멀티","셔터","뒷말","구강","학연","공예","한곳","놀림","심연","철로","녹말","처자","호우","학벌","증정","시름","강타","패소","몰이","진가","그새","페달","문전","서클","유민","두개","전주","비호","징조","애매","적폐","친일","은빛","내란","공과","빈집","구심","한지","두목","신기","칼집","고궁","악당","복고","등골","하체","허세","서브","환승","수속","명창","여아","구가","불멸","인계","손익","밤잠","비장","팻말","묘역","어구","남아","청동","구식","친목","낌새","기말","조폭","오버","대필","참견","언성","위촉","이쯤","사수","기장","수은","패기","아재","임박","선풍","윗몸","버블","승률","불펜","생가","표창","난국","개전","민란","호주","마귀","어감","손때","하객","토크","헤드","꼼수","몸체","야경","구직","백마","불구","성전","무관","섹시","폭소","상조","지척","과대","심지","북상","갑옷","찬미","천진","자색","육류","원룸","교인","청부","적도","역풍","술상","해탈","실화","본업","찬밥","근력","램프","이입","육안","주중","면목","벌칙","상단","유실","일주","빈틈","수인","도면","비운","신간","하이","유랑","부록","아연","사공","안식","환급","숙녀","할미","그담","게이","법치","루머","광명","반열","악역","지령","적의","경의","근방","숙모","스틸","등본","정쟁","활개","모뎀","조부","안착","모토","접점","곤색","댓가","상술","병자","만행","반년","잔해","당분","수목","박제","윤회","모란","개명","현물","등극","절호","부역","언사","마켓","과반","핍박","인화","정예","가용","축전","옷깃","토템","짜식","품성","왕따","모피","누명","가분","먹물","사대","연회","교주","외박","연사","탕감","뒷돈","격파","미지","적군","우등","발췌","팀원","입덧","나노","향연","철책","문답","포탈","쿠션","혈안","늦잠","요트","유임","역습","여장","가식","타국","말수","고목","침구","영생","판서","특전","대폭","여분","식감","재력","녹취","직성","오심","불통","기겁","뽀뽀","부업","헬멧","펑크","레드","파울","헌혈","야성","솜털","재롱","방범","성년","돌기","꽁초","태고","통풍","별칭","들깨","균일","신약","삭발","대역","비수","의향","중략","내야","맹수","도용","금수","비탄","요망","무술","허영","웃옷","미간","관전","깨알","해커","셀프","병균","노무","원상","청순","교신","발치","하프","덮개","사도","사사","열연","광택","닭장","도안","벽장","가책","신위","유쾌","불발","상종","전하","백수","분말","음지","볼륨","밥알","밥값","명화","중급","양팔","우기","가드","민선","격앙","뱃길","진수","자만","석고","덜미","귀순","품속","결투","무언","호모","개강","문고","수하","본분","이직","헤어","왕년","성모","화음","역적","조준","경마","온대","고름","기립","사족","초가","무쇠","훼방","요기","발악","오보","피크","천만","철길","해일","병기","개중","복싱","환생","건배","폭염","천문","초인","실황","밑줄","단돈","물정","우롱","피하","지조","일동","액정","잠결","주산","맹물","장자","경례","구태","명암","일식","컴백","앞집","해금","방임","미개","구인","고공","강탈","차표","전횡","객차","안중","각시","양민","땡볕","약방","따귀","루수","자력","구정","결판","종편","야합","탈모","사적","명언","골드","예스","의전","발밑","극찬","취하","콤비","시원","천적","연하","가신","관권","진의","수액","점토","세시","괭이","전권","타깃","호강","발로","불면","최면","스릴","전곡","목마","도록","혼혈","섬광","재범","군침","달인","스톱","쾌거","악질","백일","일진","저격","반값","독해","하단","즉사","악인","고서","태자","선봉","삼류","실의","교미","예복","농노","청혼","절구","시현","특선","가도","트리","안위","기왕","밀고","완장","노숙","덤불","주파","위용","부심","옥중","총구","내방","손맛","등수","준법","학식","미온","실버","십자","등짝","마마","애완","신의","날조","거구","기어","율법","편도","이태","십장","예지","미동","지경","망인","편식","따님","폭도","여진","외적","러닝","농락","답례","무전","굴지","뼛속","교조","펜스","속설","종영","대박","시외","적지","결격","경축","킬러","총탄","금화","폭죽","미풍","은총","믹스","필드","우의","생색","탈루","혈청","전작","용법","송구","처제","기화","멀미","정렬","장전","사문","초유","외향","출격","금박","포커","작심","명수","교관","볼트","귀청","알약","실성","광란","기물","마일","작금","제천","금주","시급","페어","명장","분당","손금","독약","일말","최하","리틀","일임","고성","나발","오뎅","궤변","아군","법사","인척","북풍","진담","쓰기","술래","초식","파란","엄벌","여담","제적","낯짝","윗면","독설","리콜","체스","자애","투혼","견인","재의","큰절","세도","사려","딴청","여태","홍색","대망","족쇄","근황","심플","피스","걷기","알람","조퇴","위증","웨딩","비정","살롱","영도","찬동","경진","빗속","집기","출몰","목발","존귀","신민","성씨","폐인","원류","반역","벡터","엠씨","디비","지반","도감","고고","발열","지법","에러","겉옷","혈세","시연","영접","성녀","격감","간증","왼팔","팩트","불쾌","영아","세팅","망발","나눔","펀치","발제","탄산","당권","패드","똥물","편곡","베팅","보신","대하","도통","철칙","아치","애증","자축","진력","소복","제법","지력","넘버","기공","지병","방구","센스","난사","시어","미아","용변","초면","아마","대성","인신","부계","장서","속어","전편","정각","시경","본심","직통","티슈","동해","눈깔","이쪽","귓속","미션","일로","로또","음원","커서","장국","듣기","백합","판독","전번","명곡","심해","여울","목탁","결전","헤엄","조간","급소","발암","산신","엠티","공허","식도","비지","숙취","천공","말귀","연한","괴짜","타지","관록","운집","태클","억수","옛적","미결","맞선","투고","모공","강전","역자","가무","승산","안티","실소","내연","어록","험담","왕좌","장발","대적","신동","올드","이참","마력","제과","열무","절경","피켓","세비","숙고","할매","감전","순금","대롱","병명","빙고","살의","인마","한입","총대","에코","수제","현자","파카","블럭","순도","임관","산채","워터","격투","사심","사투","자폭","유권","음정","승기","앙심","무적","초고","심보","조음","제독","내공","황실","바디","상치","모세","핸드","약도","인세","율무","다도","르포","급전","전우","네온","치기","통금","도열","화의","요도","시종","외주","오프","종기","묵시","동급","몰카","부고","묘목","장문","성령","격의","분란","명도","추돌","본색","젖병","목동","광속","교의","천리","상쇠","정석","윗선","비계","계피","그릴","좀비","창사","교생","해조","미숙","경락","우먼","치자","펜팔","애칭","목선","망언","판권","캡슐","묵상","혼기","야광","자모","석재","산란","태만","자작","사보","봉황","샌님","신수","말세","친필","담소","뱃지","인조","멜빵","여한","범퍼","급행","토요","물집","백의","총상","일침","암초","꿀맛","매트","어의","영수","제맛","투척","경차","밑창","샌들","패치","샤먼","보시","금제","악동","진창","무도","모션","부농","긴팔","맛집","파지","오발","명복","스탭","깍지","연성","나인","간담","메스","대법","살기","적진","제주","동명","격전","괴력","대절","담력","부원","이드","재중","성주","대도","모작","투시","피플","컨셉","제제","화보","배부","북괴","악령","장염","정모","가업","복날","윙크","조난","거두","향초","메탈","봉인","애견","백작","천주","폐하","러시","타이","시호","배기","조미","하의","개폐","사부","가제","파고","서고","지고","로그","오수","벼루","미주","야마","루즈","오바","베드","부케","내주","유저","노자","디카","비보","루키","캐치","채도","레이","슈트","소이","레터","대자","조의","시보","마더","가보","스리","예수","예제","노소","웨이","이레","여수","내지","고어","페이","리터","시화","오자","밀회","윤달","접착","금식","관음","별점","고삼","앞니","신곡","근친","방청","천벌","성함","새침","지압","이분","보은","별표","리딩","원주","열혈","심려","철벽","양은","사탄","잔고","부름","쉼표","야밤","풍화","뒷목","독침","박력","문관","귀염","케익","로망","등신","황산","주량","면전","폰트","촉수","발아","음질","고율","양장","정령","박대","폴더","완숙","치한","극악","엔딩","경원","동수","진범","반신","섹션","크롬","액운","속개","발인","촌장","맘속","환관","각의","사생","역기","송사","풀장","대쪽","마름","품안","빈말","숙면","중이","라식","대숲","먹방","출사","뒷길","초심","첫차","정품","빙과","헬륨","들풀","분전","몽환","빈칸","유속","유정","매달","해몽","속인","비감","외전","열애","경부","토큰","친형","학칙","목자","랜덤","생약","참극","골든","백업","돌림","평전","재경","날림","망토","무협","안감","방탄","사은","톱밥","태엽","풍운","청량","졸작","소심","정좌","안가","정곡","홍어","견적","청강","할배","간지","열창","역작","속편","위염","연석","탱자","악행","가성","태환","매국","재림","민낯","생화","부팅","착잡","바랑","풍악","선곡","먹통","강우","재탕","전해","아름","금일","대식","만나","금은","중임","패악","듀엣","랜드","쇄골","은공","계명","병살","출금","참맛","선착","맹독","밝기","구급","실과","자중","월초","석궁","피멍","면상","버들","서경","팔방","물총","족자","음역","서막","직진","점장","대관","드릴","향년","시약","작렬","목줄","돌격","한화","철쭉","선지","옹이","잠언","정위","찜질","성심","팬지","지전","방주","외장","선미","짝퉁","낭자","굴착","셔틀","리필","서킷","접영","숙어","성게","닭살","원님","충분","올림","안산","출강","단둘","랭크","간만","정재","문상","지선","매제","타짜","폐가","놀람","잡기","극화","지존","전함","단비","월례","백숙","원석","불판","싱어","맨션","듀얼","입석","어란","진기","옆눈","짱구","와우","라테","스킬","인편","자켓","성에","대시","야사","쓰리","양방","강림","스루","더빙","대물","영령","요로","종대","선내","진법","정구","떡메","사약","부랑","존대","관극","청운","축생","칠석","땀샘","서행","티오","식탐","코인","딴지","유부","세슘","초복","러프","우천","낮술","지음","개사","기독","승전","슈터","기출","뺄셈","집도","난입","두상","세면","위층","풋살","핸들","가감","가결","가량","가름","가맹","가변","가산","가십","가액","가역","가점","가중","가칭","가택","가학","가혹","각고","각기","각주","각처","간대","간여","간이","간자","간주","간파","갈구","갈채","감내","감리","감마","감미","감세","감초","감투","갑부","강구","개각","개간","개떡","개략","개론","개벽","개악","개의","개작","개점","개종","개진","개축","개칭","개탄","개펄","개항","개헌","개회","객기","객사","객주","객지","객체","갯가","거국","거금","거덜","거동","거름","거명","거목","거역","거의","거점","거죽","거행","건기","건보","건수","건재","검도","검소","게놈","게양","겡꼬","격조","격지","격추","격하","견고","견지","결구","결부","결여","결재","겸비","겸허","경구","경내","경도","경배","경시","경추","계간","계략","계량","계발","계상","계엄","계율","고결","고과","고금","고동","고딕","고랑","고봉","고산","고샅","고승","고안","고압","고양","고역","고입","고적","고증","고착","고철","고취","고풍","고학","고행","고희","곡류","곡예","곡조","곡주","골자","골재","골퍼","공로","공리","공무","공보","공비","공여","공표","과다","과도","과부","과소","과수","과오","과표","괴기","괴리","괴사","교각","교란","교량","교만","교목","교분","교습","교외","교종","교착","교탁","교편","교협","교화","구국","구근","구금","구동","구들","구랍","구럭","구령","구릉","구문","구색","구설","구술","구위","구전","구좌","국무","국부","국비","국세","국소","국시","국유","국지","국채","국호","군가","군기","군내","군도","군무","군비","군소","군포","궁녀","귀소","귀재","귀추","규약","규합","그립","그믐","극기","극대","극비","극소","근교","근세","근자","근저","근해","금서","금시","금테","급료","급류","급수","급제","급조","기근","기득","기맥","기명","기백","기별","기복","기선","기악","기압","기역","기염","기율","기일","기입","기정","기진","기층","기탁","기틀","기판","기품","기풍","기형","기혼","꺼풀","께임","꼰대","꼽추","꽁지","꽁짜","꽃대","꽈리","꾸밈","꾸중","꿰미","나귀","나병","나약","나염","나흘","낙오","낙제","낙조","낙후","난도","난무","난소","난제","난조","난파","남루","남서","남수","남하","납세","낭패","내과","내달","내륙","내막","내밀","내복","내분","내색","내숭","내실","내압","내열","내음","내의","내진","내측","내홍","내화","냉대","냉소","냉수","노골","노끈","노년","노농","노령","노론","노름","노망","노상","노송","노쇠","노승","노안","노역","노임","노점","노정","노천","노총","논거","논고","논자","논저","논제","논조","논지","농토","뇌교","뇌사","뇌수","뇌파","누각","누룩","누설","누진","누출","눈코","뉴딜","뉴런","능가","능사","니은","니켈","다각","다과","다당","다면","다변","다산","다승","다식","다의","다중","다층","단수","단오","단자","단조","단초","달포","답보","닷새","당규","당도","당무","당수","당파","당해","대군","대남","대등","대략","대밭","대별","대손","대양","대외","대용","대종","대좌","대질","대첩","대청","대항","더덕","덩이","데님","도굴","도금","도급","도난","도당","도량","도립","도방","도산","도살","도상","도성","도식","도외","도읍","도인","도적","도정","도출","도취","도핑","도학","도합","도회","독기","독대","독려","독보","독소","독주","동리","동어","동이","동자","동조","동체","동패","두각","두둔","두절","둔치","둘째","둥기","둥치","뒤주","득세","득표","들소","등가","등뼈","등유","등재","등치","딜러","따운","딸애","때쯤","땐스","땡초","떼돈","똘배","똬리","뙈기","뚜룩","뚱보","뜨락","라돈","라벨","랍비","랠리","로펌","리튬","림프","마담","마방","마진","막부","막사","막차","막후","만개","만고","만류","만무","맏이","말소","망라","망루","망자","매독","매립","매몰","매복","매상","매연","매혹","맵시","맹타","머신","먼저","멍에","면세","멸시","명가","명기","명부","명세","명주","명패","모국","모던","모듈","모략","모럴","모면","모멸","모발","모성","목도","목래","목례","목조","몰매","몰수","몸채","몽매","묘실","묘안","무궁","무색","무성","무속","무안","무위","무좀","무형","묵계","묵비","문묘","문무","문패","문하","문호","물꼬","물자","미곡","미담","미명","미물","미상","미식","미싱","미음","미흡","믹서","민자","민초","밀매","밀수","밀폐","바램","바통","반구","반려","반미","반수","반주","반추","반포","발찌","발포","밤차","방미","방비","방세","방아","방재","방제","방조","방호","배격","배급","배란","배럴","배반","배변","배석","배설","배속","배식","배양","배웅","배임","배점","배합","배회","백기","백자","백치","밸브","뱅크","버선","번트","벌초","법가","법리","법제","법조","벽두","벽보","벽체","변모","변사","변소","변이","변제","변조","변주","별수","별호","병리","병무","병이","병폐","보병","보습","보온","보위","보좌","보직","보탬","보폭","보화","보훈","복개","본고","본교","본디","본때","본류","본보","본서","본시","본지","본토","볼모","봉기","봉노","봉제","봉토","부결","부금","부덕","부락","부설","부속","부식","부신","부연","부응","부임","부전","부종","부축","부합","부화","부흥","북서","분가","분개","분교","분구","분규","분뇨","분대","분묘","분부","분사","분유","분재","분주","분지","분투","분파","불도","불로","불매","불모","불시","불우","불자","불치","불하","불효","불후","비견","비굴","비련","비문","비석","비선","비속","비염","비옥","비준","비축","비탈","비통","비핵","비화","빈대","빈소","빈자","빙자","사경","사돈","사령","사멸","사변","사본","사석","사선","사식","사악","사역","사영","사외","사익","사임","사절","사칭","사택","사행","사화","산보","산사","산새","산세","산야","산자","산제","산하","산후","살포","삼베","삼자","삼투","삿대","상고","상례","상보","상수","상시","상여","상오","상투","상하","샅바","새것","색시","생도","생모","생시","생채","생후","서곡","서남","서당","서론","서북","서슬","서신","서약","서인","서측","서편","서평","서학","서한","서향","서화","석기","석조","석차","선구","선녀","선대","선례","선로","선제","선주","선처","선후","설파","섭씨","성가","성내","성묘","성보","성비","성애","성자","성조","성채","성터","성토","성패","세공","세뇌","세단","세목","세법","세습","세액","세외","세율","세인","세입","세정","세척","세출","섹터","센타","셀러","소각","소견","소경","소국","소굴","소극","소급","소농","소뇌","소령","소명","소반","소산","소생","소액","소양","소일","소임","소작","소진","소청","소출","소탈","소탕","소폭","소행","소홀","소회","속내","속세","송부","송치","쇄도","쇠서","쇼단","수감","수군","수금","수난","수납","수뇌","수력","수렵","수뢰","수막","수문","수반","수발","수복","수산","수순","수식","수압","수양","수역","수온","수일","수임","수절","수종","수축","수취","수칙","수탁","수탈","수혈","수형","수훈","숙부","숙주","숙지","순교","순리","순사","순시","순조","술수","술어","숭배","스낵","스톡","슬하","승소","시굴","시단","시달","시댁","시립","시문","시샘","시옷","시의","시전","시접","시찰","시책","시침","식기","식모","식자","식재","식해","식후","신교","신주","실비","실조","실지","실추","실크","실토","실파","실효","심도","심미","심부","심폐","써클","쎈터","쐐기","쓰임","쓸개","씨눈","씨알","씨족","아귀","아낙","아량","아범","아양","아역","아전","아집","아편","악사","악재","안배","안채","안치","알짜","암수","암자","압제","앙서","애걸","애석","애용","애통","앰프","야담","야만","야산","야속","야전","야학","약세","약수","약재","약제","약조","약주","약체","약초","약효","얌체","양기","양수","양조","양처","양키","양태","양호","어귀","어름","어망","어멈","어문","어민","어법","어안","어업","어용","어절","어족","어촌","어학","억류","얼개","엄니","엄포","엔고","여객","여공","여과","여군","여념","여단","여망","여생","여운","여중","역내","역도","역류","역주","연가","연내","연례","연로","연마","연모","연배","연보","연소","연시","연지","연체","연해","연호","연후","열녀","열사","열세","염기","염료","염주","엽기","엿새","영계","영사","영세","영예","영유","영해","예년","예단","예물","예법","예불","예속","예식","예찬","예화","오금","오륜","오명","오성","오용","오입","오장","오찬","오판","오한","오행","옥고","옥사","옥스","올케","와꾸","와해","왜구","외계","외세","외야","외유","외자","외제","외조","외지","외채","외투","외피","요격","요동","요란","요람","요량","요번","요염","요율","요절","요직","요통","요행","용구","용두","용례","용무","용수","용해","우경","우둔","우발","우송","우열","운구","운세","운치","워크","웨어","위계","위배","위사","위시","위트","위패","위해","유골","유괴","유급","유난","유년","유념","유능","유망","유목","유상","유색","유생","유식","유약","유영","유익","유인","유종","유충","유품","유흥","육교","육로","육조","율조","으뜸","은거","은사","은자","음대","음미","음소","음파","음해","응고","응대","응수","의기","의모","의보","의소","의표","이간","이감","이공","이글","이농","이담","이랑","이룩","이륙","이목","이문","이방","이변","이병","이삭","이산","이송","이엉","이온","이율","이종","이질","이학","익사","인고","인대","인두","인디","인부","일거","일례","일류","일소","일조","일파","임야","임차","입교","입소","입추","잉태","자결","자귀","자급","자멸","자발","자생","자영","자인","자임","자족","자존","자청","자퇴","자평","자필","자학","자행","작태","잔류","잔뼈","잔여","잠시","잠재","잡무","잣대","장고","장내","장대","장세","장지","장타","재간","재갈","재담","재량","재목","재봉","재상","재선","재심","재외","재위","재임","재적","재첩","재편","쟁기","저간","저급","저당","저명","저변","저속","저술","저온","저의","저질","저촉","적시","적체","전래","전류","전매","전모","전배","전보","전야","전조","전치","전표","전호","절개","절기","절세","절터","절하","점거","점지","점호","정례","정소","정유","정제","정주","정처","정초","정태","정토","정파","젖소","제격","제곱","제단","제명","제문","제반","제방","제빵","제삼","제식","제언","제전","제창","제청","제헌","젠더","조경","조달","조력","조망","조문","조별","조산","조석","조숙","조영","조응","조인","조찬","조판","존폐","졸개","졸도","졸부","종래","종묘","종보","종사","종지","종파","좌초","주눅","주당","주둔","주립","주막","주물","주발","주번","주상","주실","주악","주종","주창","주책","주총","주축","주판","주필","주한","주화","준거","중기","중류","중매","중사","중수","중주","중추","증기","증류","증여","증자","증후","지검","지국","지론","지석","지신","지양","지엽","지천","지청","지칭","지탄","지탱","지평","지회","직계","직시","직조","진사","질료","집무","집세","집채","징표","징후","차명","차액","차양","차용","차익","차일","차입","차출","착시","창시","창제","창호","채굴","채근","채록","채산","채식","채화","책무","책보","챙피","처남","처단","처절","척수","천구","천대","천부","천시","천자","천체","천혜","철교","철기","철야","철자","철제","첨차","첩보","첫해","청어","체급","체납","체능","체득","체불","체성","체신","체액","체외","체위","체전","체증","체취","체통","초년","초당","초막","초목","초봄","초빙","초선","초속","초순","초엽","초임","초입","초판","촉매","촌부","촌지","총서","총애","총체","최다","최루","추격","추경","추곡","추동","추론","추문","추심","추앙","추인","추장","추종","추징","추첨","추행","축대","축사","축재","축조","춘추","출가","출고","출두","출루","출소","출자","출토","취기","취사","취조","층계","치적","치졸","치질","친교","친서","친애","칩거","카펫","캐럴","코냑","코일","콘도","쾌재","쿼크","큰애","타박","타산","타살","타선","타성","타액","타작","타진","타향","탁아","탁주","탄도","탄로","탈수","탈주","탈피","태극","태동","태산","태평","탱고","터빈","터울","텃새","텃세","테입","템포","토굴","토목","토벌","토속","토인","토질","토착","톱니","통고","통깨","통시","퇴거","퇴고","퇴로","퇴보","퇴비","퇴사","퇴조","퇴짜","퇴폐","투과","투병","투숙","투약","투영","투옥","투항","퉁소","트임","특구","특례","특이","특채","틀니","티끌","티상","파급","파벌","파열","파종","파탄","파형","판로","판세","판시","판자","판지","패물","패짱","패퇴","팩스","팽배","퍼팅","펄프","페놀","편애","편자","편재","편제","폄하","평수","평시","평자","폐간","폐경","폐단","폐렴","폐막","폐백","폐병","폐선","폐업","폐품","포맷","포문","포병","포볼","포상","포석","포섭","포식","포악","포진","포탄","포화","표결","표방","표백","표상","표식","표심","표집","푸념","푼수","풍류","풍모","풍미","풍수","풍치","퓨전","플루","피격","피동","피땀","피력","피살","피상","피신","피안","피질","피칭","필두","필사","필체","필치","핏기","핏대","하급","하달","하등","하산","하숙","하역","하중","하직","하층","하한","학구","학내","학도","학예","학우","학제","한데","할애","함대","함미","함유","함포","합세","합치","항거","항고","항로","항모","항소","항체","해골","해독","해동","해병","해악","해약","해전","해충","해학","해협","핵교","햇수","행로","행수","행시","행차","향가","향교","향내","향로","향료","향리","향미","향배","향유","향토","허망","허약","허울","허점","허탈","허탕","허풍","허혈","헤딩","혀끝","혁파","현모","현세","혈기","혈류","형기","형부","형세","형수","혜안","호객","호국","호령","호상","호송","호실","호위","호일","호족","호출","호통","호화","혹사","혹자","혼례","혼미","혼사","혼재","홀대","홀수","홍조","화계","화교","화구","화기","화대","화소","화주","화초","화투","회개","회고","회교","회기","회보","회유","회자","회포","효능","효력","효용","효험","후각","후견","후렴","후면","후문","후발","후방","후생","후속","후송","후일","후임","후천","후학","훈계","훈수","훈시","훈제","휘하","휴먼","휴면","휴양","휴업","휴직","흉기","흉추","흉터","흠모","희구","희대","희비","희사","희소","희토","삶터","흙길","앉기"]};
+'use strict';
+
+const Dukan = (() => {
+  const initial = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+  const medial = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'];
+  const final = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+  const parts = {
+    ㅘ:'ㅗㅏ', ㅙ:'ㅗㅐ', ㅚ:'ㅗㅣ', ㅝ:'ㅜㅓ', ㅞ:'ㅜㅔ', ㅟ:'ㅜㅣ', ㅢ:'ㅡㅣ',
+    ㄳ:'ㄱㅅ', ㄵ:'ㄴㅈ', ㄶ:'ㄴㅎ', ㄺ:'ㄹㄱ', ㄻ:'ㄹㅁ', ㄼ:'ㄹㅂ', ㄽ:'ㄹㅅ',
+    ㄾ:'ㄹㅌ', ㄿ:'ㄹㅍ', ㅀ:'ㄹㅎ', ㅄ:'ㅂㅅ'
+  };
+  const combine = new Map(Object.entries(parts).map(([key, value]) => [value, key]));
+  const shift = {ㅂ:'ㅃ', ㅈ:'ㅉ', ㄷ:'ㄸ', ㄱ:'ㄲ', ㅅ:'ㅆ', ㅐ:'ㅒ', ㅔ:'ㅖ'};
+  const layout = ['ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ', 'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ', 'ㅋㅌㅊㅍㅠㅜㅡ'];
+  const letters = 'qwertyuiopasdfghjklzxcvbnm';
+  const twoSyllables = /^[가-힣]{2}$/;
+  const limit = 6;
+
+  // Count positions in syllables. Only the input method splits compound letters.
+  function split(c) {
+    const n = c.charCodeAt(0) - 0xac00;
+    if (n < 0 || n >= 11172) return [c, '', ''];
+    return [initial[Math.floor(n / 588)], medial[Math.floor(n / 28) % 21], final[n % 28]];
+  }
+  function keys(text) {
+    return [...text.normalize('NFC')].flatMap(c => {
+      if (/[a-z]/i.test(c)) {
+        const j = layout.join('')[letters.indexOf(c.toLowerCase())];
+        return c === c.toUpperCase() && shift[j] || j;
+      }
+      return split(c).filter(j => initial.includes(j) || medial.includes(j) || j in parts);
+    }).map(j => parts[j] || j).join('');
+  }
+  function compose(raw) {
+    let word = '';
+    for (let i = 0; i < raw.length;) {
+      const onset = raw[i++];
+      if (!initial.includes(onset) || !medial.includes(raw[i])) {
+        word += onset;
+        continue;
+      }
+      let v = raw[i++];
+      const compound = combine.get(v + raw[i]);
+      if (compound) { v = compound; i++; }
+      let coda = '';
+      // A following vowel moves the last consonant to the next onset.
+      if (final.includes(raw[i]) && !medial.includes(raw[i + 1])) {
+        coda = raw[i++];
+        const pair = combine.get(coda + raw[i]);
+        if (pair && !medial.includes(raw[i + 1])) { coda = pair; i++; }
+      }
+      word += String.fromCharCode(0xac00 + (initial.indexOf(onset) * 21 +
+        medial.indexOf(v)) * 28 + final.indexOf(coda));
+    }
+    return word;
+  }
+  function score(target, guess) {
+    const answer = [...target].flatMap(split);
+    const played = [...guess].flatMap(split);
+    const left = new Map();
+    const marks = played.map((j, i) => {
+      if (j && answer[i] === j) return 'hit';
+      if (answer[i]) left.set(answer[i], (left.get(answer[i]) || 0) + 1);
+      return j ? 'miss' : '';
+    });
+    return marks.map((m, i) => {
+      const j = played[i];
+      if (m !== 'miss' || !left.get(j)) return m;
+      left.set(j, left.get(j) - 1);
+      return 'near';
+    });
+  }
+  function validate(word, previous, dictionary) {
+    if (!twoSyllables.test(word)) return '두 글자를 완성해 주세요';
+    if (!dictionary.has(word)) return '사전에 없는 낱말이에요';
+    if (previous.includes(word)) return '이미 시도한 낱말이에요';
+    return '';
+  }
+  function suggest(raw, entries) {
+    if (!raw || twoSyllables.test(compose(raw))) return [];
+    const results = [];
+    for (const [word, spelling, initials] of entries) {
+      if (spelling.startsWith(raw) || initials === raw) results.push(word);
+      if (results.length === 4) break;
+    }
+    return results;
+  }
+  function dayNumber(now = Date.now()) {
+    return Math.floor((now + 9 * 3600000) / 86400000);
+  }
+  function dailyOrder(answers) {
+    // One fixed permutation gives every day a new word until the pool cycles.
+    const order = [...answers];
+    let seed = 44117;
+    for (let i = order.length - 1; i > 0; --i) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const j = Math.floor((seed / 4294967296) * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return order;
+  }
+  return {split, keys, compose, score, suggest, validate, limit, layout, shift, parts,
+    initial, medial, twoSyllables, dayNumber, dailyOrder};
+})();
+if (typeof module !== 'undefined') module.exports = Dukan;
+
+'use strict';
+
+// Construct each syllable in its own square, so every stroke can be scored
+// independently without relying on a particular system font or text mask.
+const glyph = ((hangul) => {
+  const shapes = {
+    ㄱ: '0,0 10,0 10,10',
+    ㄴ: '0,0 0,10 10,10',
+    ㄷ: '10,0 0,0 0,10 10,10',
+    ㄹ: '0,0 10,0 10,5 0,5 0,10 10,10',
+    ㅁ: '0,0 10,0 10,10 0,10 0,0',
+    ㅂ: '0,0 0,10 10,10 10,0|0,4.5 10,4.5',
+    ㅅ: '5.3,0 4.9,3.7 3.7,6 0,10|4.9,4.5 6.6,6.8 10,10',
+    ㅈ: '0,0 10,0|5.5,0 5,3.7 3.7,6 0,10|4.9,4.5 6.6,6.8 10,10',
+    ㅊ: '2,0 8,0|0,3 10,3|5.4,3 4.8,5.6 3.6,7.2 0,10|4.8,6 6.5,7.6 10,10',
+    ㅋ: '0,0 10,0 10,10|0,4.7 10,4.7',
+    ㅌ: '10,0 0,0 0,10 10,10|0,5 9.2,5',
+    ㅍ: '0,0 10,0|2.3,0 2.3,10|7.7,0 7.7,10|0,10 10,10',
+    ㅎ: '2.5,0 7.5,0|0,3 10,3',
+    ㅣ: '5,0 5,10', ㅏ: '2,0 2,10|2,4.7 10,4.7', ㅑ:'2,0 2,10|2,3 10,3|2,6.5 10,6.5',
+    ㅓ: '8,0 8,10|0,4.7 8,4.7', ㅕ:'8,0 8,10|0,3 8,3|0,6.5 8,6.5',
+    ㅐ: '1,0 1,10|1,4.7 10,4.7|10,0 10,10', ㅒ: '1,0 1,10|1,3 10,3|1,6.5 10,6.5|10,0 10,10',
+    ㅔ: '0,4.7 4.5,4.7|4.5,.5 4.5,9.5|10,0 10,10',
+    ㅖ: '0,3 4.5,3|0,6.5 4.5,6.5|4.5,.5 4.5,9.5|10,0 10,10',
+    ㅡ: '0,5 10,5', ㅗ: '0,10 10,10|5,0 5,10', ㅛ: '0,10 10,10|3,0 3,10|7,0 7,10',
+    ㅜ: '0,0 10,0|5,0 5,10', ㅠ: '0,0 10,0|3,0 3,10|7,0 7,10'
+  };
+  const doubles = {ㄲ:'ㄱㄱ', ㄸ:'ㄷㄷ', ㅃ:'ㅂㅂ', ㅆ:'ㅅㅅ', ㅉ:'ㅈㅈ'};
+  const num = x => Math.round(x * 10) / 10;
+  function letter(j, x, y, w, h, sw) {
+    const pair = doubles[j] || hangul.parts[j];
+    if (pair) {
+      const gap = Math.min(12, w * .3), width = (w - gap) / 2;
+      return letter(pair[0], x, y, width, h, sw * .86) +
+        letter(pair[1], x + width + gap, y, width, h, sw * .86);
+    }
+    const thin = 'ㅊㅎㅍㅂㄹㅌ'.includes(j) && h < 32;
+    const weight = Math.min(sw, thin ? h * .25 : sw);
+    let drawing = '';
+    if (shapes[j]) {
+      const paths = shapes[j].split('|').map(line => 'M' + line.split(' ').map(point => {
+        const [a, b] = point.split(',').map(Number);
+        return num(x + a * w / 10) + ' ' + num(y + b * h / 10);
+      }).join('L')).join('');
+      drawing = '<path d="' + paths + '"/>';
+    }
+    if (j === 'ㅇ' || j === 'ㅎ') {
+      const top = j === 'ㅎ' ? .53 : 0;
+      drawing += '<ellipse cx="' + num(x+w/2) + '" cy="' + num(y+h*(1+top)/2) +
+        '" rx="' + num(w * (top ? .38 : .5)) + '" ry="' + num(h*(1-top)/2) + '"/>';
+    }
+    return '<g stroke-width="' + num(weight) + '">' + drawing + '</g>';
+  }
+  function draw(char, marks = []) {
+    const [l,v,t] = hangul.split(char);
+    const group = (i, shape) => '<g class="' + (marks[i] || 'ink') + '">' + shape + '</g>';
+    let body;
+    if (!v) {
+      body = group(0, letter(l, 22, 22, 56, 56, 9));
+    } else {
+      const mixed = hangul.parts[v];
+      const horiz = mixed ? mixed[0] : v;
+      const vertical = mixed ? mixed[1] : v;
+      const wide = 'ㅔㅖ'.includes(vertical);
+      const finalTop = t ? 64 : 96;
+      const sw = t ? 7.8 : 8.5;
+      let first = '', middle = '';
+      if ('ㅗㅛㅜㅠㅡ'.includes(horiz)) {
+        const top = t ? 10 : 13, bottom = t ? 50 : 84;
+        const width = mixed ? (wide ? 46 : 54) : 82;
+        const x = mixed ? 6 : 9;
+        const leg = 'ㅗㅛ'.includes(horiz) ? 1 : horiz === 'ㅡ' ? 0 : 2;
+        const stem = t ? 10 : 17;
+        const left = mixed ? 6 : 12;
+        const low = bottom - (leg ? stem : 0);
+        first = letter(l, x + left, top, width - 2 * left, low - top - (t ? 10 : 14), sw);
+        middle = letter(horiz, x, low, width, leg ? stem : 0, sw);
+        if (mixed) middle += letter(vertical, wide ? 62 : 69, t ? 7 : 9, wide ? 30 : 23, t ? 45 : 82, sw);
+      } else {
+        const left = 'ㅓㅕㅣ'.includes(v);
+        const right = left ? 62 : wide ? 58 : 66;
+        const start = left ? 12 : 10;
+        first = letter(l, start, t ? 13 : 21, right - start - (left || wide ? 13 : 11), t ? 34 : 57, sw);
+        middle = letter(v, right, t ? 7 : 9, v === 'ㅣ' ? 34 : 92 - right, t ? 45 : 82, sw);
+      }
+      body = group(0, first) + group(1, middle);
+      if (t) {
+        const round = t === 'ㅇ', pair = doubles[t] || hangul.parts[t];
+        const width = round ? 40 : pair ? 68 : 56;
+        body += group(2, letter(t, (100-width)/2, finalTop, width, 28, 7.5));
+      }
+    }
+    return '<svg class="letter" viewBox="0 0 100 100" aria-hidden="true" fill="none" ' +
+      'stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">' + body + '</svg>';
+  }
+  return draw;
+})(typeof module !== 'undefined' ? require('./core.js') : Dukan);
+if (typeof module !== 'undefined') module.exports = glyph;
+
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const {split, keys, compose, score, limit, layout, shift} = Dukan;
+  const {topics, familiar, other} = vocabulary;
+  const words = new Set([...familiar, ...other]);
+  const suggestions = familiar.map(w => [w, keys(w), split(w[0])[0] + split(w[1])[0]]);
+  const order = Dukan.dailyOrder(Object.keys(topics));
+  const icon = name => '<svg class="icon" aria-hidden="true"><use href="#' + name + '"/></svg>';
+  const marks = {hit:'제자리', near:'다른 자리', miss:'없음'};
+  const day = Dukan.dayNumber();
+  const today = order[day % order.length];
+  const date = new Date(day * 86400000);
+  const dateLabel = (date.getUTCMonth()+1) + '월 ' + date.getUTCDate() + '일';
+  const input = $('typing');
+  const dialog = $('dialog');
+  const storage = 'dukan.v1.';
+  let mode = 'daily', raw = '', shifted = false, composing = false, toastTimer;
+  function fresh(answer) { return {answer, guesses:[], hinted:false}; }
+  function restore(name, fallback) {
+    try {
+      const s = JSON.parse(localStorage.getItem(storage + name));
+      if (s && topics[s.answer] && (name !== 'daily' || (s.day === day && s.answer === today)) &&
+        Array.isArray(s.guesses) && s.guesses.length <= limit && s.guesses.every((w, i, a) =>
+          !Dukan.validate(w, a.slice(0, i), words) && !a.slice(0, i).includes(s.answer))) {
+        return {answer:s.answer, guesses:s.guesses, hinted:!!s.hinted};
+      }
+    } catch {}
+    return fresh(fallback);
+  }
+  function randomAnswer(previous) {
+    const choices = order.filter(w => w !== previous && w !== today);
+    return choices[Math.floor(Math.random() * choices.length)];
+  }
+  const games = {daily:restore('daily', today), practice:restore('practice', randomAnswer())};
+  const current = () => games[mode];
+  const won = () => current().guesses.includes(current().answer);
+  const ended = () => won() || current().guesses.length >= limit;
+  function save() {
+    try { localStorage.setItem(storage + mode, JSON.stringify({...current(), day})); } catch {}
+  }
+  function toast(text) {
+    clearTimeout(toastTimer);
+    $('status').textContent = text;
+    if (text) toastTimer = setTimeout(() => $('status').textContent = '', 1900);
+  }
+  function scoredTile(c, colors, exact = false) {
+    const missing = colors[0] === 'hit' && colors[1] === 'hit' && !colors[2] && !exact;
+    return '<span class="tile' + (exact ? ' exact' : missing ? ' tail-needed' : '') + '">' +
+      glyph(c, colors) + '</span>';
+  }
+  function scoredWord(answer, word) {
+    const colors = score(answer, word);
+    return [...word].map((c, i) => scoredTile(c, colors.slice(3*i, 3*i+3), c === answer[i])).join('');
+  }
+  function explanation(word, answer) {
+    const colors = score(answer, word);
+    return [...word].map((c,i) => {
+      const [a,b,t] = colors.slice(i*3,i*3+3);
+      const need = a === 'hit' && b === 'hit' && !t && answer[i] !== c;
+      const info = split(c).map((j,k) => j ? j + ' ' + marks[colors[3*i+k]] : '').filter(Boolean);
+      return c + ' · ' + info.join(', ') + (need ? ', 받침이 필요해요' : '');
+    });
+  }
+  function renderBoard(animate = false) {
+    const {guesses, answer} = current();
+    const done = ended();
+    let html = '';
+    for (let i = 0; i < limit; i++) {
+      const word = guesses[i];
+      const active = !done && i === guesses.length;
+      const cl = word ? 'played' + (animate && i === guesses.length-1 ? ' fresh' : '') : active ? 'active' : '';
+      const label = word ? explanation(word, answer).join('. ') + '. 자세히 보기' : '';
+      html += '<div class="row ' + cl + '"><span class="position' + (active ? ' playing' : '') +
+        '">' + (i+1) + '</span>';
+      if (word) {
+        html += '<button class="pair" data-detail="' + i + '" aria-label="' + label + '">' +
+          scoredWord(answer, word) + '</button><button class="more" data-detail="' + i +
+          '" tabindex="-1" aria-label="' + word + ' 판정 확대">' + icon('zoom') + '</button>';
+      } else {
+        html += '<div class="pair"><span class="tile"></span><span class="tile"></span></div><span class="more"></span>';
+      }
+      html += '</div>';
+    }
+    $('board').innerHTML = html;
+    $('counter').innerHTML = done ? '<button data-result>' + (won() ? '정답 성공' : '도전 종료') +
+      ' · 결과 보기</button>' : '<b>' + (limit - guesses.length) + '번</b> 남았어요';
+  }
+  function renderDraft() {
+    const word = compose(raw);
+    if (!composing && input.value !== word) input.value = word;
+    const cells = document.querySelectorAll('.active .tile');
+    const cursor = word.length > 1 || (word[0] && /[가-힣]/.test(word[0])) ? 1 : 0;
+    cells.forEach((el, i) => {
+      el.innerHTML = word[i] ? glyph(word[i]) : '';
+      el.classList.toggle('cursor', cursor === i);
+    });
+    $('choices').innerHTML = Dukan.suggest(raw, suggestions)
+      .map(w => '<button data-word="' + w + '">' + w + '</button>').join('');
+    $('clear').hidden = !raw;
+    $('submit').innerHTML = ended() ? '결과 보기' : '입력하기' + icon('enter');
+  }
+  function keyboard() {
+    const {answer, guesses} = current();
+    const history = new Map();
+    const ranks = ['', 'miss', 'near', 'hit'];
+    for (const w of guesses) {
+      const colors = score(answer, w);
+      [...w].flatMap(split).forEach((j,i) => {
+        if (j && ranks.indexOf(colors[i]) > ranks.indexOf(history.get(j))) history.set(j, colors[i]);
+      });
+    }
+    const rows = layout.map((row,i) => {
+      const buttons = [...row].map(base => {
+        const key = shifted && shift[base] || base;
+        const alt = shift[base] && (shifted ? base : shift[base]);
+        const cl = history.get(key) || '';
+        return '<button class="key ' + cl + '" data-key="' + key + '" aria-label="' +
+          key + (cl ? ' ' + marks[cl] : '') + '">' + key +
+          (alt ? '<small aria-hidden="true">' + alt + '</small>' : '') + '</button>';
+      }).join('');
+      const up = '<button aria-label="쌍자음과 ㅒ ㅖ" aria-pressed="' + shifted +
+        '" data-key="shift" class="key utility' + (shifted ? ' shifted' : '') + '">' + icon('up') + '</button>';
+      const erase = '<button aria-label="한 타 지우기" data-key="erase" class="key utility">' + icon('erase') + '</button>';
+      return '<div class="key-row">' + (i === 2 ? up + buttons + erase : buttons) + '</div>';
+    });
+    $('keyboard').innerHTML = rows.join('');
+    for (const button of $('keyboard').querySelectorAll('button')) button.disabled = ended();
+  }
+  function render(animate = false) {
+    const {answer, hinted} = current();
+    const daily = mode === 'daily';
+    $('daily').setAttribute('aria-pressed', daily);
+    $('practice').setAttribute('aria-pressed', !daily);
+    $('edition').textContent = daily ? '오늘의 두칸' : '연습 문제';
+    $('puzzle').innerHTML = daily ? icon('calendar') + dateLabel : '연습 문제';
+    $('restart').hidden = daily;
+    $('hint').disabled = hinted || ended();
+    $('hint').querySelector('span').textContent = hinted ? topics[answer] : '주제 힌트';
+    input.disabled = ended();
+    input.placeholder = ended() ? '이번 문제를 마쳤어요' : '두 글자 낱말 입력';
+    renderBoard(animate);
+    renderDraft();
+    keyboard();
+  }
+  function update(rawKeys) {
+    const text = compose(rawKeys);
+    if (text.length > 2) {
+      toast('두 글자까지만 입력할 수 있어요');
+      if (!composing) input.value = compose(raw);
+      return;
+    }
+    toast('');
+    raw = rawKeys;
+    renderDraft();
+  }
+  function press(key) {
+    if (ended()) return;
+    if (key === 'shift') { shifted = !shifted; keyboard(); return; }
+    if (shifted) { shifted = false; keyboard(); }
+    update(key === 'erase' ? raw.slice(0,-1) : raw + key);
+  }
+  function submit() {
+    if (ended()) return result();
+    if (composing) return;
+    const {answer, guesses} = current();
+    const word = compose(raw);
+    const message = Dukan.validate(word, guesses, words);
+    if (message) {
+      toast(message);
+      const row = document.querySelector('.active');
+      row.classList.remove('wrong');
+      void row.offsetWidth;
+      row.classList.add('wrong');
+      return;
+    }
+    guesses.push(word);
+    raw = '';
+    shifted = false;
+    save();
+    toast('');
+    render(true);
+    const detail = explanation(word, answer);
+    $('reader').textContent = detail.join('. ');
+    if (ended()) result();
+    else if (detail.some(line => line.includes('받침이 필요'))) toast('점선이 있는 글자에 받침이 필요해요');
+  }
+  function switchTo(name, reset = false) {
+    if (dialog.open) dialog.close();
+    if (reset) games.practice = fresh(randomAnswer(games.practice.answer));
+    if (mode !== name || reset) {
+      mode = name;
+      raw = '';
+      shifted = false;
+      composing = false;
+      toast('');
+      save();
+      render();
+    }
+  }
+  function popup(title, html, button, run) {
+    toast('');
+    $('content').innerHTML = '<h2 id="dialog-title">' + title + '</h2>' + html +
+      (button ? '<button class="action" id="action">' + button + '</button>' : '');
+    if (button) $('action').onclick = () => { dialog.close(); if (run) run(); };
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  function help() {
+    popup('두칸 하는 법',
+      '<p>두 글자 낱말을 여섯 번 안에 맞혀 보세요. 받침이 없어도, 두 글자에 모두 있어도 괜찮아요.</p>' +
+      document.querySelector('.legend').outerHTML + '<div class="sample">' + $('sample').innerHTML +
+      '</div><p style="margin-top:12px">정답이 <b>구름</b>일 때 <b>거울</b>을 쓰면, ㄱ은 제자리에 있고 ㅜ와 ㄹ은 다른 자리에 있어요. ㅓ와 ㅇ은 없어요.</p>' +
+      '<ul><li>글자가 통째로 맞으면 테두리도 초록색이에요. 받침만 더 필요하면 아래에 점선이 생겨요.</li>' +
+      '<li>초성과 받침도 자리를 바꿀 수 있어요. ㅘ와 ㄺ 같은 겹자모는 각각 하나로 봐요.</li>' +
+      '<li>같은 자모는 정답에 있는 수만큼, 제자리부터 표시해요.</li>' +
+      '<li>쓴 낱말을 누르면 판정을 크게 볼 수 있어요. 막힐 땐 주제 힌트를 열어 보세요.</li></ul>' +
+      '<button id="more-credits"><u>낱말 자료 보기</u></button>', '알겠어요');
+    $('more-credits').onclick = credits;
+  }
+  function credits() {
+    popup('낱말 자료', $('notices').innerHTML, '닫기');
+  }
+  function details(index) {
+    const {answer, guesses} = current();
+    const word = guesses[index], colors = score(answer, word);
+    const tiles = [...word].map((c,i) => {
+      const mini = split(c).map((j,k) => '<span class="' + colors[i*3+k] + '">' + j + '</span>').join('');
+      return '<div>' + scoredTile(c,colors.slice(3*i,3*i+3),c===answer[i]) +
+        '<div class="mini">' + mini + '</div></div>';
+    });
+    popup((index+1) + '번째 낱말 · ' + word, '<div class="details">' + tiles.join('') +
+      '</div>' + explanation(word, answer).map(line => '<p>' + line + '</p>').join(''), '계속하기');
+  }
+  function result() {
+    const {answer, guesses, hinted} = current();
+    const next = mode === 'daily' && games.practice.guesses.length && !games.practice.guesses.includes(games.practice.answer) &&
+      games.practice.guesses.length < limit;
+    popup(won() ? guesses.length + '번 만에 맞혔어요!' : '아쉬워요!',
+      '<div class="result"><p>' + (mode === 'daily' ? '오늘의 낱말' : '연습 문제 정답') + '</p><div class="answer">' +
+      answer + '</div><p>' + topics[answer] + (hinted ? ' · 힌트 사용' : ' · 힌트 미사용') +
+      '</p></div>', next ? '연습 이어 하기' : '새 연습 문제', () => switchTo('practice', !next));
+  }
+  $('daily').onclick = () => switchTo('daily');
+  $('practice').onclick = () => switchTo('practice');
+  $('restart').onclick = () => {
+    if (ended() || !current().guesses.length && !raw) switchTo('practice', true);
+    else popup('다른 문제를 풀까요?', '<p>풀고 있던 연습 문제의 기록이 사라져요.</p>',
+      '새 연습 문제', () => switchTo('practice', true));
+  };
+  $('hint').onclick = () => {
+    current().hinted = true;
+    save();
+    render();
+    $('hint').classList.add('revealed');
+    $('reader').textContent = '주제는 ' + topics[current().answer];
+  };
+  $('clear').onclick = () => update('');
+  $('help').onclick = help;
+  $('credits').onclick = credits;
+  $('dismiss').onclick = () => dialog.close();
+  dialog.onclick = e => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  };
+  $('board').onclick = e => {
+    const el = e.target.closest('[data-detail]');
+    if (el) details(Number(el.dataset.detail));
+    else if (e.target.closest('.active')) input.focus();
+  };
+  $('counter').onclick = e => { if (e.target.closest('[data-result]')) result(); };
+  $('choices').onclick = e => {
+    const choice = e.target.closest('[data-word]');
+    if (choice) update(keys(choice.dataset.word));
+  };
+  $('keyboard').onclick = e => {
+    const button = e.target.closest('[data-key]');
+    if (button) press(button.dataset.key);
+  };
+  $('submit').onclick = submit;
+  input.addEventListener('compositionstart', () => { composing = true; });
+  input.addEventListener('compositionend', () => { composing = false; update(keys(input.value)); });
+  input.addEventListener('input', () => update(keys(input.value)));
+  // A pointer click leaves a key focused. Enter should still submit the word.
+  let tabFocus = false;
+  document.addEventListener('pointerdown', () => { tabFocus = false; });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Tab') tabFocus = true;
+    if (dialog.open || e.ctrlKey || e.metaKey || e.altKey || composing) return;
+    if ((e.isComposing || e.keyCode === 229) && (e.target === input || !/^Key[A-Z]$/.test(e.code))) return;
+    if (e.key === 'Enter') {
+      if (e.target.tagName === 'BUTTON' && tabFocus) return;
+      e.preventDefault();
+      submit();
+      return;
+    }
+    if (ended()) return;
+    if (e.key === 'Backspace' && (e.target !== input ||
+        input.selectionStart === input.value.length && input.selectionEnd === input.value.length)) {
+      e.preventDefault();
+      press('erase');
+    } else if (e.target !== input && /^[a-zA-Zㄱ-ㅎㅏ-ㅣ]$/.test(e.key)) {
+      e.preventDefault();
+      tabFocus = false;
+      const key = keys(e.key);
+      press(key);
+      const button = document.querySelector('[data-key="' + key + '"]');
+      if (button) {
+        button.classList.add('pressed');
+        setTimeout(() => button.classList.remove('pressed'), 110);
+      }
+    } else if (e.target !== input && /^Key[A-Z]$/.test(e.code)) {
+      e.preventDefault();
+      tabFocus = false;
+      press(keys(e.shiftKey ? e.code.slice(-1) : e.code.slice(-1).toLowerCase()));
+    }
+  });
+  document.addEventListener('paste', e => {
+    if (dialog.open || ended() || e.target === input) return;
+    e.preventDefault();
+    update(keys(e.clipboardData.getData('text')));
+  });
+  $('sample').innerHTML = scoredWord('구름', '거울');
+  render();
+})();
+</script>
+<template id="notices"><pre>두칸에서 한끗 대전과 자모야구의 두 글자 낱말 목록을 합치고 일부 추가했습니다.
+
+mecab-ko-dic
+Authors: Yongwoon Lee &lt;bibreen@gmail.com> and Yungho Yu &lt;mousegood@gmail.com>
+https://github.com/lindera/mecab-ko-dic
+Apache License, Version 2.0 (full text included in kiwi-license.txt).
+
+Modified for 한끗 대전. Only two-syllable Hangul surface forms tagged NNG
+were extracted, filtered, deduplicated and merged with the game's own list
+and selected Kiwi common nouns. No definitions or parsing metadata are used.
+
+NNG.csv        Git blob 234b7ca6d8ab31483d59960d3dedb9d346112bcb
+Foreign.csv    Git blob 74d9ddd636d8a21bf841f12083710823e6b6326e
+
+
+An additional offline usage check used Open Korean Text 2.1.0
+(https://github.com/open-korean-text/open-korean-text) as a signal for
+filtering existing input-only nouns. Its frequency file and scores are
+not included in this distribution.
+
+
+kiwipiepy — Python interface for Kiwi
+Copyright 2017-2026 Minchul Lee and the kiwipiepy contributors
+
+This product includes software developed by Minchul Lee (bab2min@gmail.com)
+and the kiwipiepy contributors, licensed under the Apache License, Version 2.0.
+See the LICENSE.txt file for the full license text.
+
+kiwipiepy is built on Kiwi (https://github.com/bab2min/Kiwi), which is linked
+into the `_kiwipiepy` extension module, and the `kiwipiepy_model` package
+distributes the trained model files of Kiwi. The NOTICE of Kiwi is reproduced
+below.
+
+
+################################################################################
+# NOTICE of Kiwi
+################################################################################
+
+Kiwi — Korean Intelligent Word Identifier
+Copyright 2017-2026 Minchul Lee and the Kiwi contributors
+
+This product includes software developed by Minchul Lee (bab2min@gmail.com)
+and the Kiwi contributors, licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.
+
+
+================================================================================
+1. Training data attribution
+================================================================================
+
+The trained model files distributed with Kiwi (`models/`, and the model
+archives published on the release page or through the language bindings) are
+released under the Apache License, Version 2.0, together with the source code.
+
+These models were trained on the following corpora, provided by the National
+Institute of Korean Language (국립국어원):
+
+  * 21세기 세종계획 말뭉치 (Sejong Corpus)
+  * 모두의 말뭉치 (NIKL Corpora) — https://corpus.korean.go.kr
+
+The models consist of morpheme dictionaries and n-gram statistics.
+They do not contain, and cannot be used to reconstruct, the text of the source
+corpora.
+
+The source corpora themselves are NOT redistributed with Kiwi and remain
+subject to the terms of their respective providers. If you need the corpora,
+please obtain them directly from the National Institute of Korean Language.
+
+The morpheme tag set used by Kiwi is based on the Sejong POS tag set, with some
+tags added or modified by this project.
+
+
+================================================================================
+2. Third-party components
+================================================================================
+
+Kiwi bundles or links the following third-party components. Each remains under
+its own license; the copyright and license notices below must be retained in
+redistributions.
+
+--------------------------------------------------------------------------------
+Linked into the Kiwi library
+--------------------------------------------------------------------------------
+
+Eigen (third_party/eigen) — v3.4.0
+  https://gitlab.com/libeigen/eigen
+  Copyright (c) 2008-2021 the Eigen authors
+  License: MPL-2.0 (Mozilla Public License 2.0)
+  Kiwi builds Eigen with EIGEN_MPL2_ONLY defined, so no LGPL-licensed Eigen
+  module is included. See third_party/eigen/COPYING.README.
+
+cpp-btree (third_party/cpp-btree)
+  https://github.com/bab2min/cpp-btree (fork of google/cpp-btree)
+  Copyright 2013 Google Inc.
+  License: Apache-2.0
+
+streamvbyte (third_party/streamvbyte) — v2.0.0
+  https://github.com/fast-pack/streamvbyte
+  Copyright (c) 2017-2024 Daniel Lemire and contributors
+  License: Apache-2.0
+
+cpuinfo (third_party/cpuinfo) — optional, KIWI_USE_CPUINFO=ON by default
+  https://github.com/pytorch/cpuinfo
+  Copyright (c) 2019 Google LLC
+  Copyright (c) 2017-2018 Facebook Inc.
+  Copyright (C) 2012-2017 Georgia Institute of Technology
+  Copyright (C) 2010-2012 Marat Dukhan
+  License: BSD-2-Clause
+
+mimalloc (third_party/mimalloc) — optional, KIWI_USE_MIMALLOC=ON by default
+  https://github.com/microsoft/mimalloc
+  Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen
+  License: MIT
+
+JSON for Modern C++ (third_party/json) — v3.12.0
+  https://github.com/nlohmann/json
+  Copyright (c) 2013-2025 Niels Lohmann
+  License: MIT
+
+--------------------------------------------------------------------------------
+Used by the command line tools only (not part of the library)
+--------------------------------------------------------------------------------
+
+TCLAP (third_party/tclap)
+  https://github.com/mirror/tclap
+  Copyright (c) 2003 Michael E. Smoot
+  Copyright (c) 2004 Daniel Aarno
+  Copyright (c) 2017 Google Inc.
+  License: MIT
+
+--------------------------------------------------------------------------------
+Used by the test suite only (not distributed)
+--------------------------------------------------------------------------------
+
+GoogleTest (third_party/googletest) — v1.17.0
+  https://github.com/google/googletest
+  Copyright 2008, Google Inc.
+  License: BSD-3-Clause
+
+--------------------------------------------------------------------------------
+
+The full license text of each component is available in its directory under
+third_party/.
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2017-2026 Minchul Lee and the kiwipiepy contributors
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+</pre></template>
+</body>
+</html>
