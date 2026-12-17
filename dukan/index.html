@@ -357,7 +357,7 @@ nav button{white-space:nowrap}
   <symbol id="keys" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
   <symbol id="send" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></symbol>
-  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
 </svg>
 <div class="page">
   <header>
@@ -1499,7 +1499,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
   function shareControls(invite = false) {
     return '<div class="share-buttons"><button id="share">' + icon('send') +
       (invite ? '친구 초대' : '기록 공유') + '</button>' +
-      '<button id="copy">' + icon('copy') + (invite ? '링크 복사' : '기록 복사') + '</button></div>' +
+      '<button id="copy">' + icon('copy-icon') + (invite ? '링크 복사' : '기록 복사') + '</button></div>' +
       '<div id="copy-note" role="status"></div><textarea id="manual" aria-label="직접 복사할 내용" readonly hidden></textarea>';
   }
   function bindShare(text, link, invite = false) {
