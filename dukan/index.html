@@ -258,6 +258,89 @@ dialog::backdrop{background:#20312970;backdrop-filter:blur(3px)}
   .key{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
+
+/* Friend challenges, replays and turn-based games. */
+nav button{white-space:nowrap}
+#content .center,#content .note,.challenge,.pin,.versus,.text-btn{text-align:center}
+#content .note,#content #room-error,#copy-note{font-size:13px;line-height:1.5;margin:10px 0 0;word-break:keep-all}
+#content .note{color:#55635b}
+#content #room-error{color:#aa4027;text-align:center}
+#copy-note{color:var(--green);text-align:center}
+#content #room-error:empty,#copy-note:empty{display:none}
+#manual{width:100%;min-height:105px;margin-top:10px;border:1px solid var(--line);border-radius:9px;padding:8px;font-size:15px;resize:vertical}
+.action.honey{background:#ffdb70;color:var(--ink)}
+.action:disabled{opacity:.6}
+.versus,.share-buttons,.join,.pager,.dots>div,.dots span,.replay-word,.log-item,.tools #leave,.tools #history{display:flex;align-items:center;justify-content:center}
+.versus{gap:16px;margin:24px 0 22px}
+.versus span{display:grid;place-items:center;border:2px solid var(--ink);border-radius:16px;width:62px;height:60px;box-shadow:0 3px var(--ink);font:900 25px/1 system-ui;background:#91e2bd;transform:rotate(-8deg)}
+.versus span:last-child{background:#ffda6b;transform:rotate(8deg)}
+.versus b{font:italic 900 18px/1 system-ui}
+.share-buttons,.join{gap:10px;margin-top:16px}
+.share-buttons button,.join button,.join input,.tools #history,.tools #leave{
+  flex:1;min-width:0;padding:10px 6px;background:white;border:1.6px solid var(--ink);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;height:44px;
+}
+.share-buttons button,.join button{box-shadow:0 2px 0 var(--ink)}
+.share-buttons button:first-child,.join button{background:#ffda65}
+.share-buttons svg{width:18px;height:18px}
+.join input{font-size:16px;text-align:center;width:100%;flex:2;letter-spacing:.04em}
+.pin{padding:13px;background:#e2f6ea;border-radius:16px;margin-bottom:16px}
+.pin small{display:block;color:#486658;font-weight:700}
+.pin strong{font:850 35px/1.3 system-ui;letter-spacing:.06em}
+#content .text-btn{display:block;color:#146b50;font-size:14px;text-decoration:underline;text-underline-offset:4px;width:100%;margin-top:16px;padding:4px}
+.dots{display:grid;gap:4px;margin:15px auto}
+.dots>div{gap:7px}
+.dots span{gap:3px;width:52px}
+.dots i{width:13px;height:13px;background:currentColor;border-radius:3px}
+.dots i.near{background:#e5a327}
+.challenge>b{color:var(--green)}
+#content .challenge p{margin-top:7px}
+.comparison{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:16px}
+.comparison>div+div{border-left:1.5px dashed #c2cfc4}
+.comparison h3{margin:0;font-size:16px}
+.comparison h3 b{color:var(--green)}
+.comparison small{display:block;margin:4px 0 10px;color:#62746a;font-size:12px}
+.replay-word{gap:7px;margin:6px auto;--size:clamp(38px,11vw,47px)}
+.replay-word .tile{background:#fff;border-radius:10px}
+.replay-word .exact{overflow:visible;background:#e8f8ee;border:2px solid var(--green)}
+@keyframes reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.comparison .replay-word{animation:reveal .32s ease-out both;animation-delay:calc(var(--n)*.22s)}
+.tools #history,.tools #leave{height:32px;white-space:nowrap;border-radius:18px;font-size:13px;padding:0 10px}
+.tools #leave{margin-left:4px;background:var(--paper)}
+.tools #history{background:#ffea9d}
+.tools #history:disabled{opacity:.55}
+.position.owner,.log-item .owner{font-size:13px;font-family:inherit;color:var(--ink);font-weight:800;white-space:nowrap;border-radius:11px;width:40px}
+.owner.p0{background:#b2efd4}.owner.p1{background:#ffdf80}
+.row:has(.owner) .more{width:40px}
+.log{display:grid}
+.log-item{justify-content:space-around;gap:10px;border-top:1px solid var(--line)}
+.log-item>span{width:70px;font-size:14px;color:#526459}
+.log-item .owner{text-align:center;padding:5px}
+.log-item .replay-word{margin:6px 0}
+.pager{justify-content:space-between;gap:12px}
+.pager button{font-size:14px;color:#136842;padding:12px 0}
+.submit:disabled{background:#476454}
+.keyboard:has(:disabled){opacity:.72}
+@media(max-width:760px){
+  header{gap:6px}
+  nav button{padding:8px 11px}
+  .tools #history,.tools #leave{height:30px;font-size:12px;padding:0 9px}
+  .position.owner{width:36px;height:25px;font-size:12px}
+  .row:has(.owner) .more{width:36px}
+  #content .action{height:43px;margin-top:16px}
+}
+@media(max-width:389px){
+  .brand svg{width:60px}
+  nav button{padding:8px 8px;font-size:12.5px}
+  #help{width:28px}
+  .share-buttons button{font-size:14px}
+}
+@media(max-width:339px){
+  .brand svg{width:51px}
+  nav button{padding:8px 6px}
+  dialog{padding:21px 16px}
+  #content h2{font-size:21px}
+}
 </style>
 </head>
 <body>
@@ -273,6 +356,8 @@ dialog::backdrop{background:#20312970;backdrop-filter:blur(3px)}
   <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18M8 16h2"/></symbol>
   <symbol id="keys" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
 </svg>
 <div class="page">
   <header>
@@ -290,6 +375,7 @@ dialog::backdrop{background:#20312970;backdrop-filter:blur(3px)}
     <nav aria-label="문제 선택">
       <button id="daily" aria-pressed="true">오늘의 문제</button>
       <button id="practice" aria-pressed="false">연습</button>
+      <button id="duel" aria-pressed="false">2인 대결</button>
     </nav>
     <button class="icon-button" id="help" aria-label="게임 방법" title="게임 방법"><svg><use href="#question"/></svg></button>
   </header>
@@ -300,6 +386,8 @@ dialog::backdrop{background:#20312970;backdrop-filter:blur(3px)}
         <div class="tools">
           <button class="icon-button" id="restart" aria-label="다른 연습 문제" title="다른 연습 문제" hidden><svg><use href="#redo"/></svg></button>
           <button id="hint"><svg><use href="#bulb"/></svg><span>주제 힌트</span></button>
+          <button id="history" hidden>기록</button>
+          <button id="leave" hidden>나가기</button>
         </div>
       </div>
       <div class="board" id="board"></div>
@@ -310,7 +398,7 @@ dialog::backdrop{background:#20312970;backdrop-filter:blur(3px)}
         <div>
           <p class="eyebrow"><i></i><span id="edition">오늘의 두칸</span></p>
           <h2>어떤 두 글자일까요?</h2>
-          <p>여섯 번 안에 낱말을 맞혀 보세요.<br>자음과 모음의 색이 단서예요.</p>
+          <p id="intro-copy">여섯 번 안에 낱말을 맞혀 보세요.<br>자음과 모음의 색이 단서예요.</p>
         </div>
         <svg class="mascot" viewBox="0 0 210 160" aria-hidden="true">
           <ellipse cx="110" cy="144" rx="81" ry="7" fill="#dcded1"/>
@@ -583,14 +671,567 @@ const glyph = ((hangul) => {
 if (typeof module !== 'undefined') module.exports = glyph;
 
 'use strict';
+const DukanModes = ((d) => {
+  function grade(answer, word) {
+    return {word, colors:d.score(answer, word), tiles:[...word].map((c,i) => d.tileState(answer[i], c))};
+  }
+  const solved = row => row.tiles.every(t => t === 'exact');
+  const finished = g => g.guesses.length === d.limit || g.guesses.includes(g.answer);
+  function validGame(g, dictionary, topics) {
+    return !!g && typeof g.answer === 'string' && Object.hasOwn(topics, g.answer) &&
+      typeof g.hinted === 'boolean' && Array.isArray(g.guesses) && g.guesses.length <= d.limit &&
+      g.guesses.every((w, i, a) => typeof w === 'string' &&
+        !d.validate(w, a.slice(0, i), dictionary) && !a.slice(0, i).includes(g.answer));
+  }
+
+  // A replay travels entirely in the URL fragment. Hangul offsets keep a six-turn
+  // game short and stable across dictionary reordering. This is spoiler hiding,
+  // not a secret or a signed score. The checksum catches truncated links.
+  function checksum(bytes) {
+    let n = 0x811c9dc5;
+    for (const b of bytes) n = Math.imul(n ^ b, 0x01000193);
+    return n >>> 0;
+  }
+  const base64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  function pack(game, day) {
+    if (!finished(game) || game.guesses.length > d.limit) throw Error('unfinished');
+    const words = [game.answer, ...game.guesses];
+    const data = new Uint8Array(8 + words.length * 4);
+    const view = new DataView(data.buffer);
+    data[0] = 1;
+    data[1] = game.hinted ? 1 : 0;
+    view.setUint16(2, day);
+    [...words.join('')].forEach((c,i) => view.setUint16(4 + 2*i, c.charCodeAt(0) - 0xac00));
+    view.setUint32(data.length - 4, checksum(data.subarray(0,-4)));
+    return base64(data);
+  }
+  function unpack(code, dictionary, topics, order, today) {
+    if (typeof code !== 'string' || !/^[a-zA-Z0-9_-]{22,48}$/.test(code)) return null;
+    try {
+      const data = Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+      const view = new DataView(data.buffer);
+      if (data.length % 4 || base64(data) !== code || data[0] !== 1 || data[1] > 1 ||
+          view.getUint32(data.length - 4) !== checksum(data.subarray(0,-4))) return null;
+      const words = [];
+      for (let i=4; i<data.length-4; i+=4) {
+        words.push(String.fromCharCode(0xac00 + view.getUint16(i), 0xac00 + view.getUint16(i+2)));
+      }
+      const day = view.getUint16(2);
+      const game = {day, hinted:!!data[1], answer:words.shift(), guesses:words};
+      if (day && (day > today || game.answer !== order[day % order.length])) return null;
+      return validGame(game, dictionary, topics) && finished(game) ? game : null;
+    } catch { return null; }
+  }
+  const emoji = {hit:'🟩', near:'🟨', miss:'⬜', '':''};
+  function shareText(game, day, url) {
+    const win = game.guesses.includes(game.answer);
+    const result = (win ? game.guesses.length : 'X') + '/' + d.limit;
+    const rows = game.guesses.map(w => {
+      const marks = d.score(game.answer, w).map(c => emoji[c]);
+      return marks.slice(0,3).join('') + '　' + marks.slice(3).join('');
+    });
+    return ['🧩 ' + (day ? '오늘의 두칸' : '두칸 연습') + ' ' + result, ...rows,
+      '💡 ' + (game.hinted ? '힌트 사용' : '힌트 없이 도전'),
+      win ? '난 ' + game.guesses.length + '번 만에 맞혔어. 넌 몇 번?' : '이번 판은 놓쳤어. 넌 맞힐 수 있어?',
+      '다 풀면 내 추리 과정이 열려!', url + '#play=' + pack(game, day)].join('\n');
+  }
+
+  // Seat 0 is the host, seat 1 the guest. Only the host grades a turn.
+  // The other device gets the same visible clues, never the hidden answer.
+  class Match {
+    constructor(answer, dictionary, round = 1) {
+      this.answer = answer;
+      this.dictionary = dictionary;
+      this.round = round;
+      this.guesses = [];
+      this.rows = [];
+      this.again = [false, false];
+      this.winner = null;
+    }
+    seat(index) { return (this.round - 1 + index) % 2; }
+    get turn() { return this.seat(this.rows.length); }
+    play(seat, msg) {
+      if (!this.answer || this.winner !== null || seat !== this.turn || msg.round !== this.round ||
+          msg.index !== this.rows.length || typeof msg.word !== 'string' ||
+          d.validate(msg.word, this.guesses, this.dictionary)) return false;
+      this.add(grade(this.answer, msg.word));
+      return true;
+    }
+    add(row) {
+      const seat = this.turn;
+      this.guesses.push(row.word);
+      this.rows.push(row);
+      if (solved(row)) {
+        this.winner = seat;
+        this.answer = row.word;
+      }
+    }
+    // Bounded packets keep long histories below relay and data channel limits.
+    packets(from = 0) {
+      const packets = [];
+      const total = this.rows.length;
+      do {
+        const rows = this.rows.slice(from, from + 64);
+        packets.push({type:'board', round:this.round, from, total, rows, again:this.again.slice()});
+        from += rows.length;
+      } while (from < total);
+      return packets;
+    }
+  }
+  function validRow(row, dictionary) {
+    if (!row || typeof row.word !== 'string' || !dictionary.has(row.word) ||
+        !Array.isArray(row.colors) || row.colors.length !== 6 ||
+        !Array.isArray(row.tiles) || row.tiles.length !== 2) return false;
+    if (![...row.word].flatMap(d.split).every((j, i) =>
+      j ? ['hit','near','miss'].includes(row.colors[i]) : row.colors[i] === '')) return false;
+    return row.tiles.every((t, i) => {
+      const [a,b,c] = row.colors.slice(3*i, 3*i+3);
+      if (a !== 'hit' || b !== 'hit') return t === '';
+      if (!c) return t === 'tail-needed' || t === 'exact';
+      return t === (c === 'hit' ? 'exact' : '');
+    });
+  }
+  function receiveBoard(prev, msg, dictionary, topics) {
+    if (!msg || msg.type !== 'board' || !Number.isSafeInteger(msg.round) || msg.round < 1 ||
+        (prev && msg.round < prev.round) || !Number.isInteger(msg.from) || msg.from < 0 ||
+        !Number.isInteger(msg.total) || msg.total > dictionary.size ||
+        !Array.isArray(msg.rows) || msg.rows.length > 64 || msg.from + msg.rows.length > msg.total ||
+        !Array.isArray(msg.again) || msg.again.length !== 2 ||
+        !msg.again.every(b => typeof b === 'boolean')) return null;
+    const board = msg.from === 0 ? new Match('', dictionary, msg.round) : prev;
+    if (!board || board.round !== msg.round || board.rows.length !== msg.from) return null;
+    const seen = new Set(board.guesses);
+    let won = board.winner !== null;
+    for (const row of msg.rows) {
+      if (won || !validRow(row, dictionary) || seen.has(row.word)) return null;
+      seen.add(row.word);
+      won = solved(row);
+      if (won && (!Object.hasOwn(topics, row.word) || seen.size !== msg.total)) return null;
+    }
+    for (const row of msg.rows) board.add({word:row.word, colors:row.colors, tiles:row.tiles});
+    board.again = msg.again.slice();
+    return board;
+  }
+  return {grade, finished, validGame, pack, unpack, shareText, Match, receiveBoard};
+})(typeof module !== 'undefined' ? require('./core.js') : Dukan);
+if (typeof module !== 'undefined') module.exports = DukanModes;
+
+// Shared PeerJS transport from the sibling game, with a separate room namespace.
+const PROTOCOL='dukan-turns-1';
+// If ICE cannot establish a direct path, both endpoints already have the random
+// ticket from the PeerJS offer. The six-digit invitation never names the relay
+// channel. Each offer gets a new channel and new AES-GCM key.
+function hexBytes(bytes) {
+ return Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+}
+class BackupChannel {
+ constructor(host,metadata) {
+  this.host=host;this.metadata=metadata;this.handlers={};
+  this.open=false;this.closed=false;this.seq=0;this.last=0;
+  this.incoming=Promise.resolve();this.outgoing=Promise.resolve();
+ }
+ on(event,fn){this.handlers[event]=fn}
+ async begin(){
+  const enc=new TextEncoder(), digest=async scope=>crypto.subtle.digest('SHA-256',enc.encode(scope+':'+this.metadata.ticket));
+  const [address,raw]=await Promise.all([digest('room'),digest('game')]);
+  this.key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+  if(this.closed)return;
+  const ws=this.ws=new WebSocket('wss://itty.ws/c/dukan-'+hexBytes(new Uint8Array(address,0,16)));
+  this.expiry=setTimeout(()=>{if(!this.open)this.close()},14500);
+  ws.onopen=()=>{
+   if(this.closed || this.host)return;
+   this.send({type:'greet'});
+   this.hello=setInterval(()=>this.send({type:'greet'}),750);
+  };
+  ws.onmessage=e=>{
+   if(this.closed||typeof e.data!=='string'||e.data.length>100000)return;
+   this.incoming=this.incoming.then(()=>this.receive(e.data)).catch(()=>{});
+  };
+  ws.onclose=()=>this.close();
+  ws.onerror=()=>this.close();
+ }
+ send(message) {
+  const data=JSON.stringify({n:++this.seq,host:this.host,message});
+  this.outgoing=this.outgoing.then(async()=>{
+   if(this.closed||this.ws?.readyState!==1)return;
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},this.key,new TextEncoder().encode(data));
+   const packet=new Uint8Array(cipher.byteLength+12);
+   packet.set(iv);packet.set(new Uint8Array(cipher),12);
+   let out='';
+   for (let i=0;i<packet.length;i+=8192) out+=String.fromCharCode(...packet.subarray(i,i+8192));
+   if(!this.closed && this.ws.readyState===1)this.ws.send(JSON.stringify(btoa(out)));
+  }).catch(()=>this.close());
+ }
+ async receive(data){
+  const payload=JSON.parse(data).message;
+  if(typeof payload!=='string')return;
+  const buf=Uint8Array.from(atob(payload),c=>c.charCodeAt(0));
+  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},this.key,buf.slice(12));
+  const {host,n,message}=JSON.parse(new TextDecoder().decode(clear));
+  if(this.closed||host===this.host||!Number.isSafeInteger(n)||n<=this.last)return;
+  this.last=n;
+  if(this.host && message.type==='greet')this.send({type:'welcome'});
+  if(!this.open) {
+   if(message.type!==(this.host?'greet':'welcome'))return;
+   this.open=true;clearInterval(this.hello);clearTimeout(this.expiry);
+   this.handlers.open?.();
+  } else if(!['greet','welcome'].includes(message.type))this.handlers.data?.(message);
+ }
+ close(){
+  if(this.closed)return;
+  this.closed=true;this.open=false;
+  clearInterval(this.hello);clearTimeout(this.expiry);
+  this.ws?.close();this.handlers.close?.();
+ }
+}
+
+const peerSources = [
+ 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js',
+ 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
+];
+let peerLoading;
+function loadPeer() {
+ if (window.Peer) return Promise.resolve(window.Peer);
+ if (peerLoading) return peerLoading;
+ peerLoading = new Promise((resolve,reject)=>{
+  const load = i => {
+   if (!peerSources[i]) return reject(new Error('연결 모듈을 불러오지 못했어요. 인터넷을 확인해 주세요.'));
+   const script = document.createElement('script');
+   script.src = peerSources[i]; script.async = true;
+   script.referrerPolicy = 'no-referrer';
+   const timer = setTimeout(()=>finish(false),6500);
+   let done = false;
+   function finish(ok) {
+    if (done) return;
+    done = true; clearTimeout(timer); script.remove();
+    if (ok && window.Peer) resolve(window.Peer);
+    else load(i+1);
+   }
+   script.onload = ()=>finish(true);
+   script.onerror = ()=>finish(false);
+   document.head.appendChild(script);
+  };
+  load(0);
+ }).finally(()=>{peerLoading=null});
+ return peerLoading;
+}
+function randomCode() {
+ const a = new Uint32Array(1);
+ do { crypto.getRandomValues(a) } while (a[0] >= 4294000000);
+ return String(a[0] % 1000000).padStart(6,'0');
+}
+function guestKey(code) {
+ const k = PROTOCOL + '-' + code;
+ let key;
+ try { key = sessionStorage.getItem(k) } catch {}
+ if (!key) {
+  key = Array.from(crypto.getRandomValues(new Uint8Array(16)), n=>n.toString(16).padStart(2,'0')).join('');
+  try { sessionStorage.setItem(k,key) } catch {}
+ }
+ return key;
+}
+const fullRoom = '이미 두 사람이 있는 방이에요.';
+const noRoom = '방을 찾지 못했어요. 코드를 확인해 주세요.';
+const lostRoom = '연결이 끊어졌어요. 새 방에서 다시 만나 주세요.';
+class PeerWire {
+ constructor(host, code, callbacks) {
+  this.host=host; this.code=code; this.cb=callbacks;
+  this.closed=false;this.peer=null;this.link=null;this.reserved=null;
+  this.tries=0;this.alternates=new Set();
+ }
+ async start() {
+  try {
+   const Peer = await loadPeer();
+   if (this.closed) return;
+   const address = PROTOCOL + '-' + this.code;
+   const p = this.peer = new Peer(this.host ? address : undefined, {secure:true,debug:0});
+   const alive = ()=>!this.closed && this.peer===p;
+   p.on('open',()=>{
+    if (!alive()) return;
+    if (this.host) this.cb.listening(this.code);
+    else if (!this.link) {
+     const meta={v:PROTOCOL,key:guestKey(this.code),ticket:hexBytes(crypto.getRandomValues(new Uint8Array(24)))};
+     const link = p.connect(address, {serialization:'json',reliable:true,metadata:meta});
+     if (link) this.accept(link,meta);
+     else this.cb.fail(noRoom);
+    }
+   });
+   p.on('connection',link=>{
+    if (alive() && this.host) this.accept(link);
+    else link.close();
+   });
+   p.on('error',e=>{
+    if (!alive()) return;
+    if (this.host && e.type==='unavailable-id' && !this.reserved && ++this.tries<5) {
+     this.peer=null; p.destroy(); this.code=randomCode(); this.start(); return;
+    }
+    if (this.link?.open || e.type==='webrtc' && this.alternates.size) return;
+    const errors={'peer-unavailable':noRoom, 'browser-incompatible':'Chrome이나 Safari에서 열어 주세요.',
+     'webrtc':'두 기기를 연결하지 못했어요. 다른 네트워크에서 시도해 주세요.'};
+    this.cb.fail(errors[e.type] || '방에 연결할 수 없어요. 인터넷을 확인하고 다시 시도해 주세요.');
+   });
+   p.on('disconnected',()=>{
+    if (!alive() || p.destroyed) return;
+    setTimeout(()=>{ if (alive() && !p.destroyed && p.disconnected) {
+     try { p.reconnect() } catch { if (!this.link?.open) this.cb.fail(lostRoom) }
+    }},1000);
+   });
+   p.on('close',()=>{ if (alive() && !this.link?.open) this.cb.fail(lostRoom) });
+  } catch (e) { if (!this.closed) this.cb.fail(e.message?.includes('연결 모듈')?e.message:'연결할 수 없어요. 일반 브라우저에서 다시 열어 주세요.') }
+ }
+ accept(direct,meta=direct.metadata) {
+  // Try the direct data channel first. If both endpoints have received the
+  // offer but cannot connect, let them rendezvous over an encrypted WebSocket.
+  let selected=null,backup=null,delay;
+  const canRelay=meta?.v===PROTOCOL && /^[0-9a-f]{48}$/.test(meta.ticket) &&
+   typeof WebSocket!=='undefined' && crypto.subtle;
+  if (canRelay && this.alternates.size<4) {
+   backup = new BackupChannel(this.host,meta);
+   this.alternates.add(backup);
+   delay=setTimeout(()=>{
+    if (selected || this.closed) return;
+    backup.begin().catch(()=>backup.close());
+   },3000);
+  }
+  const watch=link=>{
+
+  // Reserve the second seat only after its data channel opens. Never let a
+  // spectator replace the opponent by entering the same invitation code.
+  link.on('open',()=>{
+   if (this.closed || selected) { link.close(); return }
+   selected=link;clearTimeout(delay);
+   if (link===direct) backup?.close();
+   if (this.host) {
+    if (meta?.v!==PROTOCOL || !/^[a-f0-9]{32}$/.test(meta.key) ||
+        (this.reserved && (this.reserved!==meta.key || this.link?.open))) {
+     link.send({type:'full'}); setTimeout(()=>link.close(),400);return;
+    }
+    this.reserved=meta.key;
+   }
+   this.link=link; this.cb.connected();
+  });
+  link.on('data',msg=>{
+   if (this.closed || this.link!==link) return;
+   if (msg?.type==='full' && !this.host) { this.cb.fail(fullRoom); return }
+   this.cb.data(msg);
+  });
+  const dropped = ()=>{
+   if(link===backup)this.alternates.delete(link);
+   if (this.closed || this.link!==link) return;
+   this.link=null; this.cb.disconnected();
+  };
+  link.on('close',dropped);link.on('error',dropped);
+  };
+  watch(direct);if(backup)watch(backup);
+ }
+ send(data) {
+  if (!this.link?.open) return false;
+  try { this.link.send(data);return true } catch { return false }
+ }
+ stop() {
+  this.closed=true;
+  for (const b of this.alternates)b.close();
+  try { this.peer?.destroy() } catch {}
+ }
+}
+
+
+'use strict';
+// One room owns one connection. Reconnects replay the host's history instead
+// of resending a possibly accepted guess. Only an explicit rematch changes round.
+const duelRules = typeof module !== 'undefined' ? require('./modes.js') : DukanModes;
+class DukanRoom {
+  constructor(kind, code, options) {
+    this.local = kind === 'local';
+    this.host = kind !== 'join';
+    this.me = this.host ? 0 : 1;
+    this.code = code;
+    this.options = options;
+    this.board = null;
+    this.paired = this.pending = this.closed = false;
+    this.phase = 'connecting';
+  }
+  get playable() {
+    return this.phase === 'playing' && !this.pending && this.board?.winner === null &&
+      (this.local || this.board.turn === this.me);
+  }
+  start() {
+    if (this.local) return this.nextRound();
+    this.deadline = Date.now() + 30000;
+    this.timer = setInterval(() => this.tick(), 1500);
+    this.connect();
+  }
+  nextRound() {
+    this.board = new duelRules.Match(this.options.choose(this.board?.answer),
+      this.options.words, (this.board?.round || 0) + 1);
+    this.phase = 'playing';
+    this.publish(0);
+  }
+  connect() {
+    const active = () => !this.closed && this.wire === wire;
+    const Wire = this.options.Wire || PeerWire;
+    const wire = this.wire = new Wire(this.host, this.code, {
+      listening: code => {
+        if (!active() || this.paired) return;
+        this.code = code;
+        if (!this.board) {
+          this.phase = 'waiting';
+          this.deadline = 0;
+          this.options.change('waiting');
+        }
+      },
+      connected: () => {
+        if (!active()) return;
+        this.paired = true;
+        this.deadline = Date.now() + 30000;
+        this.seen = Date.now();
+        this.incoming = null;
+        this.pending = false;
+        if (!this.host) this.send({type:'sync'});
+      },
+      data: msg => {
+        if (active() && this.paired && msg && typeof msg === 'object') this.receive(msg);
+      },
+      disconnected: () => { if (active()) this.lost(); },
+      fail: reason => {
+        if (!active()) return;
+        if (this.phase === 'reconnecting' && !this.host && reason !== fullRoom) this.retry();
+        else this.fail(reason);
+      }
+    });
+    wire.start();
+  }
+  receive(msg) {
+    this.seen = Date.now();
+    if (msg.type === 'ping') return this.send({type:'pong'});
+    if (msg.type === 'pong') return;
+    if (msg.type === 'leave') return this.fail('친구가 방을 나갔어요.');
+    if (this.host) {
+      if (msg.type === 'sync') {
+        this.deadline = 0;
+        if (!this.board) return this.nextRound();
+        this.phase = 'playing';
+        return this.publish(0);
+      }
+      if (this.phase !== 'playing') return;
+      if (msg.type === 'guess' || msg.type === 'again') this.action(1, msg);
+    } else if (msg.type === 'board') {
+      if (this.board && (msg.round < this.board.round ||
+          (msg.round === this.board.round && msg.total < this.board.rows.length))) return;
+      const board = duelRules.receiveBoard(this.incoming || this.board, msg,
+        this.options.words, this.options.topics);
+      if (!board) return this.fail('대결 기록이 맞지 않아요. 새 방에서 다시 시작해 주세요.');
+      if (board.rows.length < msg.total) { this.incoming = board; return; }
+      this.board = board;
+      this.deadline = 0;
+      this.incoming = null;
+      this.pending = false;
+      this.phase = 'playing';
+      this.options.change('board');
+    }
+  }
+  submit(word) {
+    if (!this.playable) return;
+    this.dispatch({type:'guess', word, round:this.board.round, index:this.board.rows.length});
+  }
+  rematch() {
+    if (this.phase !== 'playing' || this.pending || this.board.winner === null) return;
+    if (this.local) return this.nextRound();
+    this.dispatch({type:'again', round:this.board.round, value:!this.board.again[this.me]});
+  }
+  dispatch(msg) {
+    if (this.host) return this.action(this.local ? this.board.turn : 0, msg);
+    this.pending = true;
+    this.options.change('pending');
+    this.send(msg);
+  }
+  action(seat, msg) {
+    const board = this.board, before = board.rows.length;
+    if (msg.type === 'again' && msg.round === board.round && board.winner !== null && typeof msg.value === 'boolean') {
+      board.again[seat] = msg.value;
+      if (board.again.every(Boolean)) return this.nextRound();
+    } else if (msg.type !== 'guess' || !board.play(seat, msg)) {
+      if (seat === 1 && !this.local) this.publish(0);
+      return;
+    }
+    this.publish(before);
+  }
+  publish(from) {
+    if (!this.local) {
+      for (const packet of this.board.packets(from)) {
+        if (!this.send(packet)) return;
+      }
+    }
+    this.options.change('board');
+  }
+  send(msg) {
+    if (this.paired && this.wire.send(msg)) return true;
+    this.lost();
+    return false;
+  }
+  tick() {
+    const now = Date.now();
+    if (this.deadline && now > this.deadline) {
+      return this.fail(this.board ? '친구와 연결이 끊어졌어요.' : '연결 시간이 지났어요. 방 번호를 확인해 주세요.');
+    }
+    if (!this.paired) return;
+    if (now - this.seen > 24000) return this.lost();
+    if (!this.pingAt || now - this.pingAt >= 4000) {
+      this.pingAt = now;
+      this.send({type:!this.host && this.phase !== 'playing' ? 'sync' : 'ping'});
+    }
+  }
+  lost() {
+    if (this.closed || !this.paired) return;
+    this.paired = false;
+    this.pending = false;
+    if (!this.board) return this.fail('방에 연결할 수 없어요. 다시 시도해 주세요.');
+    this.phase = 'reconnecting';
+    this.deadline = Date.now() + 30000;
+    this.wire.link?.close();
+    if (!this.host) this.retry();
+    this.options.change('reconnecting');
+  }
+  retry() {
+    clearTimeout(this.retryTimer);
+    this.wire.stop();
+    this.retryTimer = setTimeout(() => { if (!this.closed && !this.paired) this.connect(); }, 1700);
+  }
+  fail(message) {
+    if (this.closed) return;
+    this.close(false);
+    this.options.change('closed', message);
+  }
+  close(notify = true) {
+    if (this.closed) return;
+    this.closed = true;
+    this.phase = 'closed';
+    clearInterval(this.timer);
+    clearTimeout(this.retryTimer);
+    if (this.paired && notify) this.wire.send({type:'leave'});
+    this.paired = false;
+    if (this.wire) setTimeout(() => this.wire.stop(), 250);
+  }
+}
+if (typeof module !== 'undefined') module.exports = DukanRoom;
+
+'use strict';
 (() => {
   const $ = id => document.getElementById(id);
-  const {split, keys, compose, score, tileState, limit, layout, shift} = Dukan;
+  const {split, keys, compose, limit, layout, shift} = Dukan;
   const {topics, familiar, other} = vocabulary;
   const words = new Set([...familiar, ...other]);
   const suggestions = familiar.map(w => [w, keys(w), split(w[0])[0] + split(w[1])[0]]);
   const order = Dukan.dailyOrder(Object.keys(topics));
   const icon = name => '<svg class="icon" aria-hidden="true"><use href="#' + name + '"/></svg>';
+  const {grade, finished, validGame, unpack, shareText} = DukanModes;
+  const baseURL = location.protocol === 'https:' || location.protocol === 'http:'
+    ? location.origin + location.pathname : 'https://josh0722.github.io/hankkeut-play/dukan/';
+  const originalIntro = $('intro-copy').innerHTML;
+  let friend = null, room = null, scene = '', returnMode = 'daily';
+  let seenRound = 0, seenMoves = 0;
+  const inMatch = () => mode === 'duel';
   const marks = {hit:'제자리', near:'다른 자리', miss:'없음'};
   const day = Dukan.dayNumber();
   const today = order[day % order.length];
@@ -601,12 +1242,14 @@ if (typeof module !== 'undefined') module.exports = glyph;
   const storage = 'dukan.v1.';
   let mode = 'daily', raw = '', shifted = false, composing = false, toastTimer;
   function fresh(answer) { return {answer, guesses:[], hinted:false}; }
+  function storageKey(name) {
+    return storage + (name === 'challenge' ? 'friend.' + friend.day + '.' + friend.answer : name);
+  }
   function restore(name, fallback) {
     try {
-      const s = JSON.parse(localStorage.getItem(storage + name));
-      if (s && topics[s.answer] && (name !== 'daily' || (s.day === day && s.answer === today)) &&
-        Array.isArray(s.guesses) && s.guesses.length <= limit && s.guesses.every((w, i, a) =>
-          !Dukan.validate(w, a.slice(0, i), words) && !a.slice(0, i).includes(s.answer))) {
+      const s = JSON.parse(localStorage.getItem(storageKey(name)));
+      if (validGame(s, words, topics) && (name !== 'daily' || (s.day === day && s.answer === today)) &&
+          (name !== 'challenge' || s.answer === fallback)) {
         return {answer:s.answer, guesses:s.guesses, hinted:!!s.hinted};
       }
     } catch {}
@@ -617,52 +1260,59 @@ if (typeof module !== 'undefined') module.exports = glyph;
     return choices[Math.floor(Math.random() * choices.length)];
   }
   const games = {daily:restore('daily', today), practice:restore('practice', randomAnswer())};
-  const current = () => games[mode];
-  const won = () => current().guesses.includes(current().answer);
-  const ended = () => won() || current().guesses.length >= limit;
+  const current = () => inMatch() ? room.board : games[mode];
+  const ended = () => inMatch() ? current().winner !== null : finished(current());
+  const canPlay = () => inMatch() ? room.playable : !ended();
+  const friendGame = () => friend && (mode === 'challenge' || mode === 'daily' && friend.day === day);
+  const player = seat => room.local ? (seat+1) + 'P' : seat === room.me ? '나' : '친구';
+  const turnLabel = seat => room.local ? player(seat) + ' 차례' : seat === room.me ? '내 차례' : '친구 차례';
   function save() {
-    try { localStorage.setItem(storage + mode, JSON.stringify({...current(), day})); } catch {}
+    if (inMatch()) return;
+    try { localStorage.setItem(storageKey(mode), JSON.stringify({...current(), day})); } catch {}
   }
   function toast(text) {
     clearTimeout(toastTimer);
     $('status').textContent = text;
     if (text) toastTimer = setTimeout(() => $('status').textContent = '', 1900);
   }
-  function scoredTile(c, colors, target) {
-    const state = tileState(target, c);
+  function scoredTile(c, colors, state) {
     const badge = state === 'exact' ? '<span class="check-badge">' + icon('check') + '</span>' :
       state === 'tail-needed' ? '<span class="tail-slot" aria-hidden="true">?</span>' : '';
-    return '<span class="tile' + (state ? ' ' + state : '') + '">' +
-      glyph(c, colors) + badge + '</span>';
+    return '<span class="tile' + (state ? ' ' + state : '') + '">' + glyph(c, colors) + badge + '</span>';
   }
-  function scoredWord(answer, word) {
-    const colors = score(answer, word);
-    return [...word].map((c, i) => scoredTile(c, colors.slice(3*i, 3*i+3), answer[i])).join('');
+  function scoredWord(row) {
+    return [...row.word].map((c,i) => scoredTile(c, row.colors.slice(3*i,3*i+3), row.tiles[i])).join('');
   }
-  function explanation(word, answer) {
-    const colors = score(answer, word);
+  function explanation({word, colors, tiles}) {
     return [...word].map((c,i) => {
-      const state = tileState(answer[i], c);
       const info = split(c).map((j,k) => j ? j + ' ' + marks[colors[3*i+k]] : '').filter(Boolean);
-      if (state === 'exact') info.push('글자 완성');
-      if (state === 'tail-needed') info.push('받침이 필요해요');
+      if (tiles[i] === 'exact') info.push('글자 완성');
+      if (tiles[i] === 'tail-needed') info.push('받침이 필요해요');
       return c + ' · ' + info.join(', ');
     });
   }
+  function rowAt(i) {
+    const g = current();
+    return inMatch() ? g.rows[i] : grade(g.answer, g.guesses[i]);
+  }
   function renderBoard(animate = false) {
-    const {guesses, answer} = current();
-    const done = ended();
+    const g = current(), count = g.guesses.length, done = ended(), duel = inMatch();
+    // Keep the active turn visible on small phones. All earlier turns are in 기록.
+    const first = duel ? Math.max(0, count + (done ? 0 : 1) - limit) : 0;
     let html = '';
-    for (let i = 0; i < limit; i++) {
-      const word = guesses[i];
-      const active = !done && i === guesses.length;
-      const cl = word ? 'played' + (animate && i === guesses.length-1 ? ' fresh' : '') : active ? 'active' : '';
-      const label = word ? explanation(word, answer).join('. ') + '. 자세히 보기' : '';
+    for (let i = first; i < first + limit; i++) {
+      const word = g.guesses[i];
+      const active = !done && i === count;
+      const cl = word ? 'played' + (animate && i === count-1 ? ' fresh' : '') : active ? 'active' : '';
+      const seat = duel ? g.seat(i) : 0;
+      const owner = duel && (word || active) ? player(seat) : '';
       html += '<div class="row ' + cl + '"><span class="position' + (active ? ' playing' : '') +
-        '">' + (i+1) + '</span>';
+        (owner ? ' owner p'+seat : '') + '">' + (owner || (duel ? '' : i+1)) + '</span>';
       if (word) {
+        const row = rowAt(i);
+        const label = (owner ? owner + ' ' + (i+1) + '번째. ' : '') + explanation(row).join('. ') + '. 자세히 보기';
         html += '<button class="pair" data-detail="' + i + '" aria-label="' + label + '">' +
-          scoredWord(answer, word) + '</button><button class="more" data-detail="' + i +
+          scoredWord(row) + '</button><button class="more" data-detail="' + i +
           '" tabindex="-1" aria-label="' + word + ' 판정 확대">' + icon('zoom') + '</button>';
       } else {
         html += '<div class="pair"><span class="tile"></span><span class="tile"></span></div><span class="more"></span>';
@@ -670,8 +1320,9 @@ if (typeof module !== 'undefined') module.exports = glyph;
       html += '</div>';
     }
     $('board').innerHTML = html;
-    $('counter').innerHTML = done ? '<button data-result>' + (won() ? '정답 성공' : '도전 종료') +
-      ' · 결과 보기</button>' : '<b>' + (limit - guesses.length) + '번</b> 남았어요';
+    $('counter').innerHTML = done ? '<button data-result>' + (duel ? '대결 종료' :
+      g.guesses.includes(g.answer) ? '정답 성공' : '도전 종료') + ' · 결과 보기</button>' :
+      duel ? '번갈아 한 단어씩 · 횟수 무제한' : '<b>' + (limit - count) + '번</b> 남았어요';
   }
   function renderDraft() {
     const word = compose(raw);
@@ -685,14 +1336,17 @@ if (typeof module !== 'undefined') module.exports = glyph;
     $('choices').innerHTML = Dukan.suggest(raw, suggestions)
       .map(w => '<button data-word="' + w + '">' + w + '</button>').join('');
     $('clear').hidden = !raw;
-    $('submit').innerHTML = ended() ? '결과 보기' : '입력하기' + icon('enter');
+    $('submit').disabled = !ended() && !canPlay();
+    $('submit').innerHTML = ended() ? '결과 보기' : !canPlay() ? (room.pending ? '판정 중…' :
+      room.phase === 'reconnecting' ? '다시 연결하는 중…' : '친구가 생각 중이에요') :
+      (inMatch() && room.local ? player(current().turn)+' 제출' : '입력하기') + icon('enter');
   }
   function keyboard() {
-    const {answer, guesses} = current();
+    const {guesses} = current();
     const history = new Map();
     const ranks = ['', 'miss', 'near', 'hit'];
-    for (const w of guesses) {
-      const colors = score(answer, w);
+    for (const [index,w] of guesses.entries()) {
+      const {colors} = rowAt(index);
       [...w].flatMap(split).forEach((j,i) => {
         if (j && ranks.indexOf(colors[i]) > ranks.indexOf(history.get(j))) history.set(j, colors[i]);
       });
@@ -712,25 +1366,38 @@ if (typeof module !== 'undefined') module.exports = glyph;
       return '<div class="key-row">' + (i === 2 ? up + buttons + erase : buttons) + '</div>';
     });
     $('keyboard').innerHTML = rows.join('');
-    for (const button of $('keyboard').querySelectorAll('button')) button.disabled = ended();
+    for (const button of $('keyboard').querySelectorAll('button')) button.disabled = !canPlay();
   }
   function render(animate = false) {
     const {answer, hinted} = current();
-    const daily = mode === 'daily';
+    const daily = mode === 'daily', duel = inMatch();
     $('daily').setAttribute('aria-pressed', daily);
-    $('practice').setAttribute('aria-pressed', !daily);
-    $('edition').textContent = daily ? '오늘의 두칸' : '연습 문제';
-    $('puzzle').innerHTML = daily ? icon('calendar') + dateLabel : '연습 문제';
-    $('restart').hidden = daily;
-    $('hint').disabled = hinted || ended();
+    $('practice').setAttribute('aria-pressed', mode === 'practice');
+    $('duel').setAttribute('aria-pressed', duel);
+    $('edition').textContent = duel ? '2인 대결' : friendGame() ? '친구의 도전장' : daily ? '오늘의 두칸' : '연습 문제';
+    $('intro-copy').innerHTML = duel ? '같은 판에서 번갈아 추리해요.<br>횟수 제한 없이 먼저 맞히면 승리!' : originalIntro;
+    if (duel) {
+      const b = current();
+      $('puzzle').textContent = ended() ? (room.local ? player(b.winner) + ' 승리!' :
+        b.winner === room.me ? '내가 이겼어요!' : '친구가 이겼어요!') :
+        turnLabel(b.turn) + ' · ' + (b.rows.length + 1) + '번째';
+    } else {
+      $('puzzle').innerHTML = friendGame() ? '친구의 도전장' : daily ? icon('calendar') + dateLabel : '연습 문제';
+    }
+    $('history').hidden = $('leave').hidden = !duel;
+    $('history').disabled = !duel || !current().guesses.length;
+    $('hint').hidden = duel;
+    $('restart').hidden = mode !== 'practice';
+    $('hint').disabled = duel || hinted || ended();
     $('hint').querySelector('span').textContent = hinted ? topics[answer] : '주제 힌트';
-    input.disabled = ended();
-    input.placeholder = ended() ? '이번 문제를 마쳤어요' : '두 글자 낱말 입력';
+    input.disabled = !canPlay();
+    input.placeholder = ended() ? '이번 문제를 마쳤어요' : canPlay() ? '두 글자 낱말 입력' : '친구의 차례예요';
     renderBoard(animate);
     renderDraft();
     keyboard();
   }
   function update(rawKeys) {
+    if (!canPlay()) return;
     const text = compose(rawKeys);
     if (text.length > 2) {
       toast('두 글자까지만 입력할 수 있어요');
@@ -742,14 +1409,14 @@ if (typeof module !== 'undefined') module.exports = glyph;
     renderDraft();
   }
   function press(key) {
-    if (ended()) return;
+    if (!canPlay()) return;
     if (key === 'shift') { shifted = !shifted; keyboard(); return; }
     if (shifted) { shifted = false; keyboard(); }
     update(key === 'erase' ? raw.slice(0,-1) : raw + key);
   }
   function submit() {
     if (ended()) return result();
-    if (composing) return;
+    if (composing || !canPlay()) return;
     const {answer, guesses} = current();
     const word = compose(raw);
     const message = Dukan.validate(word, guesses, words);
@@ -761,20 +1428,24 @@ if (typeof module !== 'undefined') module.exports = glyph;
       row.classList.add('wrong');
       return;
     }
+    if (inMatch()) return room.submit(word);
     guesses.push(word);
     raw = '';
     shifted = false;
     save();
     toast('');
     render(true);
-    const detail = explanation(word, answer);
+    const row = grade(answer, word);
+    const detail = explanation(row);
     $('reader').textContent = detail.join('. ');
-    if (ended()) result();
-    else if ([...word].some((c, i) => tileState(answer[i], c) === 'tail-needed')) {
+    if (ended()) friendGame() ? comparison() : result();
+    else if (row.tiles.includes('tail-needed')) {
       toast('노란 물음표 자리에 받침이 필요해요');
     }
   }
   function switchTo(name, reset = false) {
+    if (room) return confirmLeave(name);
+    if (mode === 'challenge' && name !== mode) { friend = null; cleanHash(); }
     if (dialog.open) dialog.close();
     if (reset) games.practice = fresh(randomAnswer(games.practice.answer));
     if (mode !== name || reset) {
@@ -787,7 +1458,8 @@ if (typeof module !== 'undefined') module.exports = glyph;
       render();
     }
   }
-  function popup(title, html, button, run) {
+  function popup(title, html, button, run, name = '') {
+    scene = name;
     toast('');
     $('content').innerHTML = '<h2 id="dialog-title">' + title + '</h2>' + html +
       (button ? '<button class="action" id="action">' + button + '</button>' : '');
@@ -797,13 +1469,14 @@ if (typeof module !== 'undefined') module.exports = glyph;
   }
   function help() {
     popup('두칸 하는 법',
-      '<p>두 글자 낱말을 여섯 번 안에 맞혀 보세요. 받침이 없어도, 두 글자에 모두 있어도 괜찮아요.</p>' +
+      (inMatch() ? '<p>한 판을 함께 보며 번갈아 한 단어씩 제출해요. 횟수 제한 없이 먼저 맞히면 이겨요. 이전 차례는 기록에서 볼 수 있어요.</p>' :
+        '<p>두 글자 낱말을 여섯 번 안에 맞혀 보세요. 받침이 없어도, 두 글자에 모두 있어도 괜찮아요.</p>') +
       document.querySelector('.legend').outerHTML + '<div class="sample">' + $('sample').innerHTML +
       '</div><p style="margin-top:12px">정답이 <b>구름</b>일 때 <b>거울</b>을 쓰면, ㄱ은 제자리에 있고 ㅜ와 ㄹ은 다른 자리에 있어요. ㅓ와 ㅇ은 없어요.</p>' +
       '<ul><li>초록색 체크(✓)는 글자 완성이에요. 초성과 모음이 맞고 받침만 더 필요하면 글자 아래에 노란 물음표(?)가 떠요.</li>' +
       '<li>초성과 받침도 자리를 바꿀 수 있어요. ㅘ와 ㄺ 같은 겹자모는 각각 하나로 봐요.</li>' +
       '<li>같은 자모는 정답에 있는 수만큼, 제자리부터 표시해요.</li>' +
-      '<li>쓴 낱말을 누르면 판정을 크게 볼 수 있어요. 막힐 땐 주제 힌트를 열어 보세요.</li></ul>' +
+      '<li>쓴 낱말을 누르면 판정을 크게 볼 수 있어요.</li></ul>' +
       '<button id="more-credits"><u>낱말 자료 보기</u></button>', '알겠어요');
     $('more-credits').onclick = credits;
   }
@@ -811,25 +1484,288 @@ if (typeof module !== 'undefined') module.exports = glyph;
     popup('낱말 자료', $('notices').innerHTML, '닫기');
   }
   function details(index) {
-    const {answer, guesses} = current();
-    const word = guesses[index], colors = score(answer, word);
+    const row = rowAt(index), {word, colors, tiles:states} = row;
     const tiles = [...word].map((c,i) => {
       const mini = split(c).map((j,k) => '<span class="' + colors[i*3+k] + '">' + j + '</span>').join('');
-      return '<div>' + scoredTile(c,colors.slice(3*i,3*i+3),answer[i]) +
+      return '<div>' + scoredTile(c,colors.slice(3*i,3*i+3),states[i]) +
         '<div class="mini">' + mini + '</div></div>';
     });
     popup((index+1) + '번째 낱말 · ' + word, '<div class="details">' + tiles.join('') +
-      '</div>' + explanation(word, answer).map(line => '<p>' + line + '</p>').join(''), '계속하기');
+      '</div>' + explanation(row).map(line => '<p>' + line + '</p>').join(''), '계속하기');
+  }
+  function cleanHash() {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  }
+  function shareControls(invite = false) {
+    return '<div class="share-buttons"><button id="share">' + icon('send') +
+      (invite ? '친구 초대' : '기록 공유') + '</button>' +
+      '<button id="copy">' + icon('copy') + (invite ? '링크 복사' : '기록 복사') + '</button></div>' +
+      '<div id="copy-note" role="status"></div><textarea id="manual" aria-label="직접 복사할 내용" readonly hidden></textarea>';
+  }
+  function bindShare(text, link, invite = false) {
+    const note = $('copy-note'), field = $('manual');
+    async function send(native) {
+      const value = invite && !native ? link : text;
+      if (!invite) {
+        // Keep our own completed puzzle for replies after a new practice or day.
+        const stamp = mode === 'daily' ? day : mode === 'challenge' ? friend.day : 0;
+        try {
+          localStorage.setItem(storage + 'friend.' + stamp + '.' + current().answer,
+            JSON.stringify(current()));
+        } catch {}
+      }
+      if (native && navigator.share) {
+        try {
+          await navigator.share({title:'두칸', text:text.slice(0, -link.length).trim(), url:link});
+          return;
+        } catch (err) { if (err.name === 'AbortError') return; }
+      }
+      try {
+        await navigator.clipboard.writeText(value);
+        note.textContent = (invite ? '초대 링크' : '기록과 링크') + '를 복사했어요.';
+      } catch {
+        field.hidden = false;
+        field.value = value;
+        field.focus();
+        field.select();
+        note.textContent = '아래 내용을 길게 눌러 복사해 주세요.';
+      }
+    }
+    $('share').onclick = () => send(true);
+    $('copy').onclick = () => send(false);
+  }
+  const summary = g => (g.guesses.includes(g.answer) ? g.guesses.length : 'X') + '/' + limit;
+  function dots(g) {
+    return '<div class="dots" aria-hidden="true">' + g.guesses.map(w => {
+      const {colors} = grade(g.answer,w);
+      return '<div>' + [0,3].map(k => '<span>' + colors.slice(k,k+3).filter(Boolean)
+        .map(c => '<i class="'+ c +'"></i>').join('') + '</span>').join('') + '</div>';
+    }).join('') + '</div>';
+  }
+  function replayColumn(name, game) {
+    return '<div><h3>' + name + ' <b>' + summary(game) + '</b></h3><small>' +
+      (game.hinted ? '힌트 사용' : '힌트 미사용') + '</small>' +
+      game.guesses.map((w,i) => '<div class="replay-word" style="--n:' + i + '" role="img" aria-label="' +
+        (i+1) + '번째 ' + w + '">' + scoredWord(grade(game.answer,w)) + '</div>').join('') + '</div>';
+  }
+  function comparison() {
+    if (!friendGame() || !ended()) return;
+    const us = current();
+    const mine = us.guesses.includes(us.answer) ? us.guesses.length : Infinity;
+    const theirs = friend.guesses.includes(friend.answer) ? friend.guesses.length : Infinity;
+    const title = mine === theirs ? (mine === Infinity ? '둘 다 아쉬웠어요' : '같은 횟수로 성공!') :
+      (mine < theirs ? '내가 이겼어요!' : '친구가 이겼어요!');
+    const text = shareText(us, friend.day, baseURL);
+    popup(title, '<div class="comparison">' + replayColumn('나', us) + replayColumn('친구', friend) +
+      '</div><button class="text-btn" id="replay">다시 재생</button>' + shareControls() +
+      '<p class="note">내 기록도 보내면 친구가 두 사람의 풀이를 비교할 수 있어요.</p>', '내 결과 보기', result);
+    $('share').innerHTML = icon('send') + '답장 공유';
+    bindShare(text, text.slice(text.lastIndexOf('\n')+1));
+    $('replay').onclick = () => {
+      const panel = dialog.querySelector('.comparison');
+      panel.innerHTML = replayColumn('나', us) + replayColumn('친구', friend);
+    };
   }
   function result() {
-    const {answer, guesses, hinted} = current();
-    const next = mode === 'daily' && games.practice.guesses.length && !games.practice.guesses.includes(games.practice.answer) &&
-      games.practice.guesses.length < limit;
-    popup(won() ? guesses.length + '번 만에 맞혔어요!' : '아쉬워요!',
-      '<div class="result"><p>' + (mode === 'daily' ? '오늘의 낱말' : '연습 문제 정답') + '</p><div class="answer">' +
+    if (!ended()) return;
+    if (inMatch()) return matchResult();
+    const g = current(), {answer, guesses, hinted} = g;
+    const next = mode !== 'practice' && games.practice.guesses.length && !finished(games.practice);
+    const stamp = mode === 'daily' ? day : mode === 'challenge' ? friend.day : 0;
+    const text = shareText(g, stamp, baseURL);
+    const link = text.slice(text.lastIndexOf('\n')+1);
+    popup(guesses.includes(answer) ? guesses.length + '번 만에 맞혔어요!' : '아쉬워요!',
+      '<div class="result"><p>' + (stamp === day ? '오늘의 낱말' : stamp ? '지난 문제 정답' : '연습 문제 정답') + '</p><div class="answer">' +
       answer + '</div><p>' + topics[answer] + (hinted ? ' · 힌트 사용' : ' · 힌트 미사용') +
-      '</p></div>', next ? '연습 이어 하기' : '새 연습 문제', () => switchTo('practice', !next));
+      '</p></div>' + (friendGame() ? '<button id="compare" class="action honey">친구와 추리 비교하기</button>' : dots(g)) +
+      shareControls() + '<p class="note">친구가 같은 문제를 끝내면 내가 낸 낱말이 순서대로 공개돼요.</p>',
+      next ? '연습 이어 하기' : '새 연습 문제', () => switchTo('practice', !next));
+    if (friendGame()) $('compare').onclick = comparison;
+    bindShare(text, link);
   }
+  function openLink() {
+    if (room || !location.hash) return;
+    const invite = location.hash.match(/^#room=(\d{6})$/);
+    if (invite) { lobby(invite[1]); return; }
+    if (!location.hash.startsWith('#play=')) return;
+    const incoming = unpack(location.hash.slice(6), words, topics, order, day);
+    if (!incoming) {
+      cleanHash();
+      return popup('링크를 확인해 주세요', '<p>기록을 읽지 못했어요. 친구에게 링크를 다시 받아 주세요.</p>', '닫기');
+    }
+    friend = incoming;
+    const isToday = friend.day === day;
+    if (!isToday) games.challenge = restore('challenge', friend.answer);
+    else if (!finished(games.daily)) {
+      const previous = restore('daily', today);
+      if (previous.guesses.length > games.daily.guesses.length) games.daily = previous;
+    }
+    mode = isToday ? 'daily' : 'challenge';
+    raw = ''; composing = shifted = false;
+    render();
+    if (ended()) return comparison();
+    const puzzle = isToday ? '오늘의 문제' : friend.day ? '지난 두칸' : '연습 문제';
+    const won = friend.guesses.includes(friend.answer);
+    popup('친구의 도전장', '<div class="challenge"><b>' + puzzle + ' · ' + summary(friend) +
+      '</b><p>' + (won ? '친구가 ' + friend.guesses.length + '번 만에 맞혔어요!' : '친구가 놓친 문제예요.') +
+      '</p>' + dots(friend) + '<p class="note">같은 문제를 끝내면 서로 어떤 낱말을 냈는지 비교할 수 있어요.</p></div>',
+      current().guesses.length ? '이어서 풀기' : '나도 도전하기');
+  }
+
+  function lobby(code = '', problem = '') {
+    if (room) return;
+    popup('2인 대결', '<div class="versus"><span>1P</span><b>VS</b><span>2P</span></div>' +
+      '<p class="center">같은 판에서 번갈아 한 단어씩!<br>횟수 제한 없이 먼저 맞히면 이겨요.</p>' +
+      '<button class="action" id="create">온라인 방 만들기</button>' +
+      '<form class="join" id="join"><input id="code" aria-label="6자리 방 번호" placeholder="방 번호 6자리" ' +
+      'autocomplete="off" inputmode="numeric" enterkeyhint="go"><button>입장</button></form>' +
+      '<p id="room-error" role="status"></p>' +
+      '<p class="note">온라인에서는 두 화면을 열어 두세요. 연결 중 상대 기기와 중계 서비스에 IP 주소가 보일 수 있어요.</p>' +
+      '<button class="action honey" id="local">한 기기로 번갈아 하기</button>', null, null, 'lobby');
+    const entry = $('code');
+    entry.value = code;
+    $('room-error').textContent = problem;
+    entry.oninput = () => {
+      const text = entry.value.normalize('NFKC');
+      entry.value = text.match(/#room=(\d{6})/)?.[1] || text.replace(/\D/g,'').slice(0,6);
+      $('room-error').textContent = '';
+    };
+    $('join').onsubmit = e => {
+      e.preventDefault();
+      if (!/^\d{6}$/.test(entry.value)) {
+        $('room-error').textContent = '방 번호 여섯 자리를 입력해 주세요.';
+        entry.focus();
+        return;
+      }
+      startRoom('join', entry.value);
+    };
+    $('create').onclick = () => startRoom('host', randomCode());
+    $('local').onclick = () => startRoom('local', '');
+  }
+  function startRoom(kind, code) {
+    if (room) return;
+    returnMode = mode;
+    seenRound = seenMoves = 0;
+    const r = room = new DukanRoom(kind, code, {
+      choose:randomAnswer, words, topics,
+      change(type, reason) {
+        if (room !== r) return;
+        if (type === 'waiting') return waiting();
+        if (type === 'board') return updateMatch();
+        if (type === 'pending') { render(); if (ended()) matchResult(); return; }
+        if (type === 'reconnecting') {
+          render();
+          popup('다시 연결하는 중', '<p>잠시 연결이 끊어졌어요. 두 기기에서 이 화면을 열어 두세요.</p>',
+            '방 나가기', () => exitRoom(), 'reconnecting');
+          return;
+        }
+        if (type === 'closed') {
+          if (inMatch() && ended()) return matchResult();
+          const code = r.host ? '' : r.code;
+          exitRoom();
+          lobby(code, reason);
+        }
+      }
+    });
+    if (!r.local) popup(r.host ? '방 만드는 중…' : '입장하는 중…',
+      '<p>친구와 연결하고 있어요.</p>', '취소', () => exitRoom(), 'connecting');
+    r.start();
+  }
+  function waiting() {
+    const code = room.code;
+    const link = baseURL + '#room=' + code;
+    popup('친구를 기다리고 있어요', '<div class="pin"><small>방 번호</small><strong>' +
+      code.slice(0,3) + ' ' + code.slice(3) + '</strong></div>' +
+      '<p class="center">번호나 초대 링크를 보내 주세요.<br>친구가 입장하면 방장이 먼저 시작해요.</p>' +
+      shareControls(true) + '<p class="note">대결이 끝날 때까지 이 화면을 닫지 마세요.</p>',
+      '방 나가기', () => exitRoom(), 'waiting');
+    bindShare('두칸에서 한 판 할래? 번갈아 추리해서 먼저 맞히면 승리!\n방 번호 ' + code + '\n' + link, link, true);
+  }
+  function exitRoom(name = returnMode) {
+    if (!room) return;
+    const old = room;
+    room = null;
+    old.close();
+    if (location.hash.startsWith('#room=')) cleanHash();
+    if (returnMode === 'challenge' && name !== returnMode) { friend = null; cleanHash(); }
+    if (dialog.open) dialog.close();
+    mode = name;
+    raw = ''; shifted = composing = false;
+    toast('');
+    render();
+  }
+  function confirmLeave(name = returnMode) {
+    if (!room) return;
+    if (!inMatch() || ended()) return exitRoom(name);
+    popup('대결을 끝낼까요?', '<p>' + (room.local ? '진행 중인 대결이 종료돼요.' :
+      '지금 나가면 친구와의 대결이 종료돼요.') + '</p><button class="action honey" id="stay">계속하기</button>',
+      '대결 종료', () => exitRoom(name), 'leave');
+    $('stay').onclick = () => dialog.close();
+  }
+  function updateMatch() {
+    const b = room.board;
+    const newRound = seenRound !== b.round;
+    const added = b.rows.length > seenMoves;
+    const wasDone = seenRound === b.round && b.winner !== null && seenMoves === b.rows.length;
+    const restored = scene === 'reconnecting' && dialog.open;
+    mode = 'duel';
+    if (newRound || added || restored) {
+      raw = '';
+      composing = shifted = false;
+      toast('');
+      if (dialog.open && (newRound || restored || ended())) dialog.close();
+    }
+    seenRound = b.round;
+    seenMoves = b.rows.length;
+    render(added);
+    if (ended()) {
+      if (!wasDone || restored || scene === 'match-result' || b.again[1-room.me]) matchResult();
+      return;
+    }
+    const last = b.rows[b.rows.length-1];
+    $('reader').textContent = (last ? explanation(last).join('. ') + '. ' : '') + turnLabel(b.turn);
+    if (added && last.tiles.includes('tail-needed')) toast('노란 물음표 자리에 받침이 필요해요');
+    else if (newRound) toast(turnLabel(b.turn) + '예요');
+    else if (restored) toast('다시 연결됐어요');
+  }
+  function matchResult() {
+    const b = current();
+    const winner = room.local ? player(b.winner) + ' 승리!' :
+      b.winner === room.me ? '내가 이겼어요!' : '친구가 이겼어요!';
+    const label = room.local ? '한 판 더' : room.pending ? '보내는 중…' :
+      b.again[room.me] ? '재대결 신청 취소' : b.again[1-room.me] ? '재대결 수락' : '재대결 신청';
+    const note = room.closed ? '친구가 방을 나갔어요.' : room.phase === 'reconnecting' ? '다시 연결하고 있어요.' :
+      b.again[room.me] ? '친구의 수락을 기다리고 있어요.' : b.again[1-room.me] ? '친구가 재대결을 신청했어요.' :
+      '다음 판은 ' + player(b.seat(1)) + '부터 시작해요.';
+    popup(winner, '<div class="result"><p>' + b.rows.length + '번째 차례에 정답!</p><div class="answer">' +
+      b.answer + '</div><p>' + note + '</p></div>' +
+      (room.closed ? '' : '<button id="again" class="action honey">' + label + '</button>') +
+      '<button class="text-btn" id="review">전체 기록 보기</button>', '방 나가기', () => exitRoom(), 'match-result');
+    if ($('again')) {
+      $('again').disabled = room.pending || room.phase !== 'playing';
+      $('again').onclick = () => room.rematch();
+    }
+    $('review').onclick = () => historyPage();
+  }
+  function historyPage(end = current().rows.length) {
+    const b = current(), start = Math.max(0, end - 12);
+    const rows = b.rows.slice(start,end).map((r,j) => {
+      const i = start + j;
+      return '<div class="log-item"><span>' + (i+1) + '번째</span><b class="owner p' + b.seat(i) + '">' +
+        player(b.seat(i)) + '</b><div class="replay-word" role="img" aria-label="'+ r.word +'">' +
+        scoredWord(r) + '</div></div>';
+    }).join('');
+    popup('대결 기록', '<div class="log">' + rows + '</div><div class="pager">' +
+      (start ? '<button id="older">← 이전 기록</button>' : '') +
+      (end < b.rows.length ? '<button id="newer">다음 기록 →</button>' : '') + '</div>',
+      ended() ? '결과 보기' : '판으로 돌아가기', ended() ? matchResult : null, 'history');
+    if ($('older')) $('older').onclick = () => historyPage(start);
+    if ($('newer')) $('newer').onclick = () => historyPage(Math.min(end+12,b.rows.length));
+  }
+  $('duel').onclick = () => room ? (ended() ? matchResult() : confirmLeave()) : lobby();
+  $('leave').onclick = () => confirmLeave();
+  $('history').onclick = () => historyPage();
+  window.addEventListener('pagehide', () => { if (room) exitRoom(); });
   $('daily').onclick = () => switchTo('daily');
   $('practice').onclick = () => switchTo('practice');
   $('restart').onclick = () => {
@@ -847,16 +1783,21 @@ if (typeof module !== 'undefined') module.exports = glyph;
   $('clear').onclick = () => update('');
   $('help').onclick = help;
   $('credits').onclick = credits;
-  $('dismiss').onclick = () => dialog.close();
+  function dismiss() {
+    if (room && !inMatch()) return exitRoom();
+    dialog.close();
+  }
+  $('dismiss').onclick = dismiss;
+  dialog.oncancel = e => { e.preventDefault(); dismiss(); };
   dialog.onclick = e => {
     if (e.target !== dialog) return;
     const r = dialog.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dismiss();
   };
   $('board').onclick = e => {
     const el = e.target.closest('[data-detail]');
     if (el) details(Number(el.dataset.detail));
-    else if (e.target.closest('.active')) input.focus();
+    else if (canPlay() && e.target.closest('.active')) input.focus();
   };
   $('counter').onclick = e => { if (e.target.closest('[data-result]')) result(); };
   $('choices').onclick = e => {
@@ -884,7 +1825,7 @@ if (typeof module !== 'undefined') module.exports = glyph;
       submit();
       return;
     }
-    if (ended()) return;
+    if (!canPlay()) return;
     if (e.key === 'Backspace' && (e.target !== input ||
         input.selectionStart === input.value.length && input.selectionEnd === input.value.length)) {
       e.preventDefault();
@@ -906,12 +1847,14 @@ if (typeof module !== 'undefined') module.exports = glyph;
     }
   });
   document.addEventListener('paste', e => {
-    if (dialog.open || ended() || e.target === input) return;
+    if (dialog.open || !canPlay() || e.target === input) return;
     e.preventDefault();
     update(keys(e.clipboardData.getData('text')));
   });
-  $('sample').innerHTML = scoredWord('구름', '거울');
+  $('sample').innerHTML = scoredWord(grade('구름', '거울'));
   render();
+  openLink();
+  window.addEventListener('hashchange', openLink);
 })();
 </script>
 <template id="notices"><pre>두칸에서 한끗 대전과 자모야구의 두 글자 낱말 목록을 합치고 일부 추가했습니다.
