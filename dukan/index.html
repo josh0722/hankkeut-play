@@ -66,8 +66,19 @@ h1 svg{width:19px;height:19px}
 .active .tile.cursor{background:#e0f7eb;border-color:#167b5f;box-shadow:0 2.5px #167b5f}
 .cursor:empty::before{content:"";height:47%;width:3px;background:var(--green);border-radius:2px;animation:blink 1.25s steps(1) infinite}
 .played .tile,.example .tile,.details .tile{background:white;border-color:#c9d1ca}
-.played .exact,.details .exact{background:#e8f8ee;border:2px solid var(--green)}
-.tail-needed::after{content:"";position:absolute;bottom:5%;width:38%;border-bottom:2px dashed var(--green)}
+.played .exact,.details .exact{background:#e8f8ee;border:2px solid var(--green);overflow:visible}
+.check-badge{
+  position:absolute;right:-9%;top:-9%;width:clamp(13px,32%,25px);aspect-ratio:1;
+  display:grid;place-items:center;border-radius:50%;background:#107653;color:white;
+}
+.check-badge .icon{width:74%;height:74%;stroke-width:3.4}
+.tail-needed .letter{transform:translateY(-18%) scaleY(.72)}
+.tail-slot{
+  position:absolute;bottom:5%;width:59%;height:32%;display:grid;place-items:center;
+  border:1px dashed #946100;border-radius:5px;background:#ffdf70;color:#563800;
+  font:900 clamp(11px,calc(var(--size) * .23),18px)/1 system-ui,sans-serif;
+}
+.details .tail-slot{font-size:21px}
 .counter{justify-content:center;gap:8px;font-size:14px;font-weight:600;color:#65716a;height:23px}
 .counter b{color:var(--ink)}
 .counter svg{width:18px;height:18px}
@@ -432,6 +443,12 @@ const Dukan = (() => {
       return 'near';
     });
   }
+  function tileState(target, guess) {
+    if (guess === target) return 'exact';
+    const [l, v, t] = split(guess);
+    const [a, b, c] = split(target);
+    return !t && c && l === a && v === b ? 'tail-needed' : '';
+  }
   function validate(word, previous, dictionary) {
     if (!twoSyllables.test(word)) return '두 글자를 완성해 주세요';
     if (!dictionary.has(word)) return '사전에 없는 낱말이에요';
@@ -461,7 +478,7 @@ const Dukan = (() => {
     }
     return order;
   }
-  return {split, keys, compose, score, suggest, validate, limit, layout, shift, parts,
+  return {split, keys, compose, score, tileState, suggest, validate, limit, layout, shift, parts,
     initial, medial, twoSyllables, dayNumber, dailyOrder};
 })();
 if (typeof module !== 'undefined') module.exports = Dukan;
@@ -568,7 +585,7 @@ if (typeof module !== 'undefined') module.exports = glyph;
 'use strict';
 (() => {
   const $ = id => document.getElementById(id);
-  const {split, keys, compose, score, limit, layout, shift} = Dukan;
+  const {split, keys, compose, score, tileState, limit, layout, shift} = Dukan;
   const {topics, familiar, other} = vocabulary;
   const words = new Set([...familiar, ...other]);
   const suggestions = familiar.map(w => [w, keys(w), split(w[0])[0] + split(w[1])[0]]);
@@ -611,22 +628,25 @@ if (typeof module !== 'undefined') module.exports = glyph;
     $('status').textContent = text;
     if (text) toastTimer = setTimeout(() => $('status').textContent = '', 1900);
   }
-  function scoredTile(c, colors, exact = false) {
-    const missing = colors[0] === 'hit' && colors[1] === 'hit' && !colors[2] && !exact;
-    return '<span class="tile' + (exact ? ' exact' : missing ? ' tail-needed' : '') + '">' +
-      glyph(c, colors) + '</span>';
+  function scoredTile(c, colors, target) {
+    const state = tileState(target, c);
+    const badge = state === 'exact' ? '<span class="check-badge">' + icon('check') + '</span>' :
+      state === 'tail-needed' ? '<span class="tail-slot" aria-hidden="true">?</span>' : '';
+    return '<span class="tile' + (state ? ' ' + state : '') + '">' +
+      glyph(c, colors) + badge + '</span>';
   }
   function scoredWord(answer, word) {
     const colors = score(answer, word);
-    return [...word].map((c, i) => scoredTile(c, colors.slice(3*i, 3*i+3), c === answer[i])).join('');
+    return [...word].map((c, i) => scoredTile(c, colors.slice(3*i, 3*i+3), answer[i])).join('');
   }
   function explanation(word, answer) {
     const colors = score(answer, word);
     return [...word].map((c,i) => {
-      const [a,b,t] = colors.slice(i*3,i*3+3);
-      const need = a === 'hit' && b === 'hit' && !t && answer[i] !== c;
+      const state = tileState(answer[i], c);
       const info = split(c).map((j,k) => j ? j + ' ' + marks[colors[3*i+k]] : '').filter(Boolean);
-      return c + ' · ' + info.join(', ') + (need ? ', 받침이 필요해요' : '');
+      if (state === 'exact') info.push('글자 완성');
+      if (state === 'tail-needed') info.push('받침이 필요해요');
+      return c + ' · ' + info.join(', ');
     });
   }
   function renderBoard(animate = false) {
@@ -750,7 +770,9 @@ if (typeof module !== 'undefined') module.exports = glyph;
     const detail = explanation(word, answer);
     $('reader').textContent = detail.join('. ');
     if (ended()) result();
-    else if (detail.some(line => line.includes('받침이 필요'))) toast('점선이 있는 글자에 받침이 필요해요');
+    else if ([...word].some((c, i) => tileState(answer[i], c) === 'tail-needed')) {
+      toast('노란 물음표 자리에 받침이 필요해요');
+    }
   }
   function switchTo(name, reset = false) {
     if (dialog.open) dialog.close();
@@ -778,7 +800,7 @@ if (typeof module !== 'undefined') module.exports = glyph;
       '<p>두 글자 낱말을 여섯 번 안에 맞혀 보세요. 받침이 없어도, 두 글자에 모두 있어도 괜찮아요.</p>' +
       document.querySelector('.legend').outerHTML + '<div class="sample">' + $('sample').innerHTML +
       '</div><p style="margin-top:12px">정답이 <b>구름</b>일 때 <b>거울</b>을 쓰면, ㄱ은 제자리에 있고 ㅜ와 ㄹ은 다른 자리에 있어요. ㅓ와 ㅇ은 없어요.</p>' +
-      '<ul><li>글자가 통째로 맞으면 테두리도 초록색이에요. 받침만 더 필요하면 아래에 점선이 생겨요.</li>' +
+      '<ul><li>초록색 체크(✓)는 글자 완성이에요. 초성과 모음이 맞고 받침만 더 필요하면 글자 아래에 노란 물음표(?)가 떠요.</li>' +
       '<li>초성과 받침도 자리를 바꿀 수 있어요. ㅘ와 ㄺ 같은 겹자모는 각각 하나로 봐요.</li>' +
       '<li>같은 자모는 정답에 있는 수만큼, 제자리부터 표시해요.</li>' +
       '<li>쓴 낱말을 누르면 판정을 크게 볼 수 있어요. 막힐 땐 주제 힌트를 열어 보세요.</li></ul>' +
@@ -793,7 +815,7 @@ if (typeof module !== 'undefined') module.exports = glyph;
     const word = guesses[index], colors = score(answer, word);
     const tiles = [...word].map((c,i) => {
       const mini = split(c).map((j,k) => '<span class="' + colors[i*3+k] + '">' + j + '</span>').join('');
-      return '<div>' + scoredTile(c,colors.slice(3*i,3*i+3),c===answer[i]) +
+      return '<div>' + scoredTile(c,colors.slice(3*i,3*i+3),answer[i]) +
         '<div class="mini">' + mini + '</div></div>';
     });
     popup((index+1) + '번째 낱말 · ' + word, '<div class="details">' + tiles.join('') +
