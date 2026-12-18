@@ -261,7 +261,7 @@ dialog::backdrop{background:#20312970;backdrop-filter:blur(3px)}
 
 /* Friend challenges, replays and turn-based games. */
 nav button{white-space:nowrap}
-#content .center,#content .note,.challenge,.pin,.versus,.text-btn{text-align:center}
+#content .center,#content .note,.recap,.pin,.versus,.text-btn{text-align:center}
 #content .note,#content #room-error,#copy-note{font-size:13px;line-height:1.5;margin:10px 0 0;word-break:keep-all}
 #content .note{color:#55635b}
 #content #room-error{color:#aa4027;text-align:center}
@@ -270,7 +270,7 @@ nav button{white-space:nowrap}
 #manual{width:100%;min-height:105px;margin-top:10px;border:1px solid var(--line);border-radius:9px;padding:8px;font-size:15px;resize:vertical}
 .action.honey{background:#ffdb70;color:var(--ink)}
 .action:disabled{opacity:.6}
-.versus,.share-buttons,.join,.pager,.dots>div,.dots span,.replay-word,.log-item,.tools #leave,.tools #history{display:flex;align-items:center;justify-content:center}
+.versus,.share-buttons,.join,.pager,.dots,.dots span,.replay-word,.log-item,.tools #leave,.tools #history{display:flex;align-items:center;justify-content:center}
 .versus{gap:16px;margin:24px 0 22px}
 .versus span{display:grid;place-items:center;border:2px solid var(--ink);border-radius:16px;width:62px;height:60px;box-shadow:0 3px var(--ink);font:900 25px/1 system-ui;background:#91e2bd;transform:rotate(-8deg)}
 .versus span:last-child{background:#ffda6b;transform:rotate(8deg)}
@@ -288,21 +288,45 @@ nav button{white-space:nowrap}
 .pin small{display:block;color:#486658;font-weight:700}
 .pin strong{font:850 35px/1.3 system-ui;letter-spacing:.06em}
 #content .text-btn{display:block;color:#146b50;font-size:14px;text-decoration:underline;text-underline-offset:4px;width:100%;margin-top:16px;padding:4px}
-.dots{display:grid;gap:4px;margin:15px auto}
-.dots>div{gap:7px}
-.dots span{gap:3px;width:52px}
-.dots i{width:13px;height:13px;background:currentColor;border-radius:3px}
+#content h2.recap-heading{display:flex;align-items:center;justify-content:space-between;
+  font-size:19px;padding:0 32px 13px 0;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.recap-heading svg{width:48px}
+.recap h3{font-size:23px;letter-spacing:-.04em;margin:0 0 4px}
+.recap h3 b,.comparison h4 b{color:var(--green)}
+#content .recap>h3+p{color:#52625b;font-size:14px;font-weight:550;line-height:1.5}
+.moves{display:grid;justify-items:center;gap:9px;margin:18px auto 14px;counter-reset:move;
+  --cell:clamp(43px,7dvh,56px)}
+.moves:has(> :nth-child(5)){--cell:clamp(38px,5.7dvh,49px);gap:6px;margin:10px auto 6px}
+.moves>div{position:relative;counter-increment:move}
+.moves>div::before{content:counter(move);position:absolute;right:calc(100% + 16px);
+  color:#65736b;font:700 13px/1 system-ui,sans-serif}
+.moves .replay-word{--size:var(--cell);margin:0;gap:8px}
+#content .recap .legend{padding:4px 0 0;gap:14px;color:#46534b}
+.recap .legend span{gap:5px;font-size:13px;font-weight:600}
+.recap .legend i{width:10px;height:10px;border-radius:3px}
+.dots{gap:8px}
+.dots span{gap:3px;width:calc(var(--cell) + 7px);height:calc(var(--cell) - 7px);
+  border-radius:10px;border:1px solid #e1e4db;background:#f7f8f3}
+.dots i{width:clamp(10px,calc((var(--cell) - 5px)/3),13px);aspect-ratio:1;background:currentColor;border-radius:3px}
 .dots i.near{background:#e5a327}
-.challenge>b{color:var(--green)}
-#content .challenge p{margin-top:7px}
 .comparison{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:16px}
 .comparison>div+div{border-left:1.5px dashed #c2cfc4}
-.comparison h3{margin:0;font-size:16px}
-.comparison h3 b{color:var(--green)}
+.comparison h4{margin:0;font-size:16px}
 .comparison small{display:block;margin:4px 0 10px;color:#62746a;font-size:12px}
 .replay-word{gap:7px;margin:6px auto;--size:clamp(38px,11vw,47px)}
 .replay-word .tile{background:#fff;border-radius:10px}
 .replay-word .exact{overflow:visible;background:#e8f8ee;border:2px solid var(--green)}
+@media(min-height:761px){
+  dialog:has(.recap) #dismiss{top:25px;right:20px}
+}
+@media(max-height:760px){
+  dialog:has(.recap){padding-top:19px;padding-bottom:20px}
+  #content h2.recap-heading{margin-bottom:11px;padding-bottom:9px}
+  .recap h3{font-size:21px}
+  .moves{gap:7px;margin:13px auto 10px}
+  .recap .comparison .replay-word{--size:38px}
+  #content .recap + #action{margin-top:12px}
+}
 @keyframes reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .comparison .replay-word{animation:reveal .32s ease-out both;animation-delay:calc(var(--n)*.22s)}
 .tools #history,.tools #leave{height:32px;white-space:nowrap;border-radius:18px;font-size:13px;padding:0 10px}
@@ -1603,18 +1627,34 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     $('copy').onclick = () => send(false);
   }
   const summary = g => (g.guesses.includes(g.answer) ? g.guesses.length : 'X') + '/' + limit;
-  function dots(g) {
-    return '<div class="dots" aria-hidden="true">' + g.guesses.map(w => {
-      const {colors} = grade(g.answer,w);
-      return '<div>' + [0,3].map(k => '<span>' + colors.slice(k,k+3).filter(Boolean)
-        .map(c => '<i class="'+ c +'"></i>').join('') + '</span>').join('') + '</div>';
+  function recap(title, heading, subtitle, body, button, action) {
+    popup(title + document.querySelector('.brand svg').outerHTML,
+      '<div class="recap"><h3>' + heading + '</h3><p>' + subtitle + '</p>' + body + '</div>',
+      button, action);
+    $('dialog-title').classList.add('recap-heading');
+  }
+  // Before the recipient finishes, even the accessible labels describe colors only.
+  function hiddenMoves(game) {
+    return '<div class="moves masked">' + game.guesses.map((word, i) => {
+      const colors = Dukan.score(game.answer, word);
+      const groups = [colors.slice(0,3).filter(Boolean), colors.slice(3).filter(Boolean)];
+      const label = groups.map(group => group.map(c => marks[c]).join(', ')).join(' / ');
+      return '<div class="dots" role="img" aria-label="' + (i+1) + '번째 ' + label + '">' +
+        groups.map(group => '<span>' + group.map(c => '<i class="' + c + '"></i>').join('') +
+          '</span>').join('') + '</div>';
     }).join('') + '</div>';
   }
+  function replayWords(game) {
+    return game.guesses.map((w,i) => {
+      const row = grade(game.answer, w);
+      return '<div class="replay-word" style="--n:' + i + '" role="img" aria-label="' +
+        (i+1) + '번째 ' + w + '. ' + explanation(row).join('. ') + '">' + scoredWord(row) + '</div>';
+    }).join('');
+  }
   function replayColumn(name, game) {
-    return '<div><h3>' + name + ' <b>' + summary(game) + '</b></h3><small>' +
+    return '<div><h4>' + name + ' <b>' + summary(game) + '</b></h4><small>' +
       (game.hinted ? '힌트 사용' : '힌트 미사용') + '</small>' +
-      game.guesses.map((w,i) => '<div class="replay-word" style="--n:' + i + '" role="img" aria-label="' +
-        (i+1) + '번째 ' + w + '">' + scoredWord(grade(game.answer,w)) + '</div>').join('') + '</div>';
+      replayWords(game) + '</div>';
   }
   function comparison() {
     if (!friendGame() || !ended()) return;
@@ -1624,14 +1664,16 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     const title = mine === theirs ? (mine === Infinity ? '둘 다 아쉬웠어요' : '같은 횟수로 성공!') :
       (mine < theirs ? '내가 이겼어요!' : '친구가 이겼어요!');
     const text = shareText(us, friend.day, baseURL);
-    popup(title, '<div class="comparison">' + replayColumn('나', us) + replayColumn('친구', friend) +
+    const columns = replayColumn('친구', friend) + replayColumn('나', us);
+    recap('두 사람의 풀이', title, '정답은 ‘' + us.answer + '’',
+      '<div class="comparison">' + columns +
       '</div><button class="text-btn" id="replay">다시 재생</button>' + shareControls() +
       '<p class="note">내 기록도 보내면 친구가 두 사람의 풀이를 비교할 수 있어요.</p>', '내 결과 보기', result);
     $('share').innerHTML = icon('send') + '답장 공유';
     bindShare(text, text.slice(text.lastIndexOf('\n')+1));
     $('replay').onclick = () => {
       const panel = dialog.querySelector('.comparison');
-      panel.innerHTML = replayColumn('나', us) + replayColumn('친구', friend);
+      panel.innerHTML = columns;
     };
   }
   function result() {
@@ -1642,11 +1684,13 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     const stamp = mode === 'daily' ? day : mode === 'challenge' ? friend.day : 0;
     const text = shareText(g, stamp, baseURL);
     const link = text.slice(text.lastIndexOf('\n')+1);
-    popup(guesses.includes(answer) ? guesses.length + '번 만에 맞혔어요!' : '아쉬워요!',
-      '<div class="result"><p>' + (stamp === day ? '오늘의 낱말' : stamp ? '지난 문제 정답' : '연습 문제 정답') + '</p><div class="answer">' +
-      answer + '</div><p>' + topics[answer] + (hinted ? ' · 힌트 사용' : ' · 힌트 미사용') +
-      '</p></div>' + (friendGame() ? '<button id="compare" class="action honey">친구와 추리 비교하기</button>' : dots(g)) +
-      shareControls() + '<p class="note">친구가 같은 문제를 끝내면 내가 낸 낱말이 순서대로 공개돼요.</p>',
+    const won = guesses.includes(answer);
+    recap('내 결과', won ? '<b>' + guesses.length + '번</b> 만에 맞혔어요!' : '아쉬워요!',
+      '정답은 ‘' + answer + '’ · ' + topics[answer] + (hinted ? ' · 힌트 사용' : won ? ' · 힌트 없이 성공' : ' · 힌트 미사용'),
+      '<div class="moves">' + replayWords(g) + '</div>' + document.querySelector('.controls .legend').outerHTML +
+      (friendGame() ? '<button id="compare" class="action honey">친구와 추리 비교하기</button>' : '') +
+      shareControls() + '<p class="note">' + (friendGame() ? '답장을 보내면 친구도 풀이를 비교할 수 있어요.' :
+        '친구가 다 풀면 내 풀이가 공개돼요.') + '</p>',
       next ? '연습 이어 하기' : '새 연습 문제', () => switchTo('practice', !next));
     if (friendGame()) $('compare').onclick = comparison;
     bindShare(text, link);
@@ -1680,9 +1724,10 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     if (ended()) return comparison();
     const puzzle = isToday ? '오늘의 문제' : friend.day ? '지난 두칸' : '연습 문제';
     const won = friend.guesses.includes(friend.answer);
-    popup('친구의 도전장', '<div class="challenge"><b>' + puzzle + ' · ' + summary(friend) +
-      '</b><p>' + (won ? '친구가 ' + friend.guesses.length + '번 만에 맞혔어요!' : '친구가 놓친 문제예요.') +
-      '</p>' + dots(friend) + '<p class="note">같은 문제를 끝내면 서로 어떤 낱말을 냈는지 비교할 수 있어요.</p></div>',
+    recap(puzzle, '친구의 도전장',
+      won ? '친구가 ' + (friend.hinted ? '힌트를 쓰고 ' : '힌트 없이 ') + friend.guesses.length + '번 만에 맞혔어요!' :
+        '친구가 여섯 번을 다 썼지만 맞히지 못했어요.',
+      hiddenMoves(friend) + '<p class="note">문제를 다 풀면 친구가 낸 낱말을 볼 수 있어요.</p>',
       current().guesses.length ? '이어서 풀기' : '나도 도전하기');
   }
 
