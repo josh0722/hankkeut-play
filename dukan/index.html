@@ -486,10 +486,83 @@ nav button{white-space:nowrap}
   .sheet:has(#leave:not([hidden])) .board:not(:has(.row:last-child:is(.active,.played))) .row:last-child,
   .sheet:has(#leave:not([hidden])) .board:has(.row:last-child:is(.active,.played)) .row:first-child{display:none}
 }
+
+/* Nicknames stay visible beside the puzzle controls, including on phones. */
+.sheet-title{min-width:0}
+.sheet-title:has(#my-name:not([hidden])) h1{font-size:13px;color:#52645a;gap:4px;line-height:1.2}
+.sheet-title h1 svg{width:14px;height:14px}
+.nickname,.name-field,.name-field button,.lineup,.lobby-names{display:flex;align-items:center;justify-content:center}
+.nickname{color:#126649;gap:6px;font-size:14px;max-width:100%;line-height:1.25}
+.nickname svg{width:14px;height:14px}
+.nickname small{color:#4e6156;font-weight:550;font-size:12px}
+.nickname:hover span,.nickname:hover small{text-decoration:underline;text-underline-offset:3px}
+#my-name{min-height:24px;padding:3px 0 0;font-weight:800;gap:5px;justify-content:start}
+#my-name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#content .nickname{background:#e8f6ec;border-radius:12px;padding:8px 12px;margin:0 auto 12px;min-height:36px}
+.recap>p+.nickname{margin-top:10px!important}
+.lobby-names{gap:8px;align-items:stretch}
+#content .lobby-names .nickname{flex:1;flex-wrap:wrap;align-content:center;gap:2px 4px;margin:0;overflow-wrap:anywhere;padding:6px}
+.lobby-names small{width:100%}
+#content .lobby-names #edit-guest{background:#fff1bc;color:#644608}
+#name-form label{display:block;font-size:14px;font-weight:650;color:#4a6053;margin:22px 0 8px}
+.name-field{gap:8px}
+.name-field input,.name-field button{border:1.6px solid var(--ink);border-radius:12px;height:46px}
+.name-field input{background:white;min-width:0;flex:1;font-size:18px;font-weight:700;letter-spacing:0;padding:0 12px}
+.name-field input[aria-invalid=true]{border-color:#a33320}
+.name-field button{gap:4px;padding:0 12px;background:#ffdf80;box-shadow:0 2px var(--ink);font-size:15px}
+.name-field svg{width:17px}
+#content #name-error{font-size:13px;color:#a33320;margin-top:8px}
+#content #name-error:empty{display:none}
+#content .name-info{font-size:14px;line-height:1.6;margin-top:18px;color:#506155;text-wrap:pretty}
+.lineup{gap:6px;font-size:12px;margin:8px 0 0;font-weight:700}
+.lineup b{color:#718078;font:italic 800 11px system-ui}
+.lineup .owner{min-width:0;border-radius:9px;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lineup:not([hidden])+.board{padding-top:6px}
+#content .rank-list li{grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:8px;overflow-wrap:anywhere}
+#content .rank-list li span:last-child{min-width:3.25em;white-space:nowrap}
+#content .rank-list li b{min-width:2.5em}
+.duel-players>div{width:100%;overflow-wrap:anywhere}
+.duel-players .owner{max-width:100%;padding:4px 8px;font-size:13px}
+.log-item .owner{width:auto;max-width:40%;overflow-wrap:anywhere;white-space:normal}
+.comparison h4{overflow-wrap:anywhere;font-size:14px}
+.comparison h4 b{white-space:nowrap}
+@media(max-width:760px){
+  #my-name{font-size:13px;min-height:21px}
+  .sheet-title:has(#my-name:not([hidden])) h1{font-size:12px}
+  .lineup{margin-top:5px}
+  .sheet:has(.lineup:not([hidden])) .board{--size:clamp(35px,calc((100svh - 394px - clamp(102px,15svh,138px) - env(safe-area-inset-bottom,0px))/6),72px)}
+}
+@media(max-width:760px) and (max-height:760px){
+  .sheet:has(.lineup:not([hidden])) .board{--size:clamp(32px,calc((100svh - 450px - env(safe-area-inset-bottom,0px))/6),62px)}
+  .sheet-head{padding-bottom:3px}
+  .lineup .owner{padding:2px 6px}
+}
+@media(max-width:355px){
+  #my-name,.lineup,#content .lobby-names .nickname{font-size:11px}
+  #my-name{gap:3px}
+  #my-name svg{width:12px}
+  .lineup{gap:4px}
+  .lineup .owner{padding-inline:4px}
+  #ranking,#hint{padding-inline:6px}
+}
+
+@media(max-width:760px) and (max-height:605px){
+  .sheet:has(#my-name:not([hidden])) .board{--size:clamp(30px,calc((100svh - 388px)/6),35px);padding-block:4px}
+  .board .more,.board .position{height:25px}
+}
+@media(min-width:761px) and (max-width:940px){
+  .sheet-head{gap:4px}
+  #my-name{font-size:12px}
+  #ranking,#hint{font-size:12px;padding-inline:6px;gap:2px}
+  #ranking{margin-right:2px}
+  .lineup{font-size:11px;gap:4px}
+  .lineup .owner{padding-inline:4px}
+}
 </style>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="pencil" viewBox="0 0 24 24"><path d="M4 15 15.5 3.5a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1zM14 5l5 5"/></symbol>
   <symbol id="swap" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></symbol>
   <symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></symbol>
   <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2q0 5 5 5m11-7h4v2q0 5-5 5m-5 3v5m-5 1h10"/></symbol>
@@ -530,7 +603,10 @@ nav button{white-space:nowrap}
   <main>
     <section class="sheet" aria-label="낱말 맞히기">
       <div class="sheet-head">
-        <h1 id="puzzle"></h1>
+        <div class="sheet-title">
+          <h1 id="puzzle"></h1>
+          <button class="nickname" id="my-name" title="닉네임 변경"></button>
+        </div>
         <div class="tools">
           <button id="ranking" aria-label="오늘의 랭킹"><svg><use href="#trophy"/></svg>랭킹</button>
           <button class="icon-button" id="restart" aria-label="다른 연습 문제" title="다른 연습 문제" hidden><svg><use href="#redo"/></svg></button>
@@ -539,6 +615,7 @@ nav button{white-space:nowrap}
           <button id="leave" hidden>나가기</button>
         </div>
       </div>
+      <div class="lineup" id="lineup" hidden></div>
       <div class="board" id="board"></div>
       <div class="counter" id="counter"></div>
     </section>
@@ -820,7 +897,51 @@ const glyph = ((hangul) => {
 if (typeof module !== 'undefined') module.exports = glyph;
 
 'use strict';
+// Inline the same allowlist and filter in the client. Validate peer, replay,
+// saved and server names before using them in a template.
+const DukanNames = (() => {
+  const allowed = /^(?=.*[가-힣a-zA-Z])[가-힣a-zA-Z0-9]{2,8}$/;
+  const blocked = /시[발팔벌빨바]|씨[발팔벌빨바]|씹|쉬발|슈발|개[새세쉐쌔색]끼?|병신|빙신|등신|븅신|지랄|염병|좆|좃|꺼져|닥쳐|느금|애미|애비|니엄마|니아빠|엿먹|뒤져|죽어|자살|강간|섹스|쎅스|자지|보지|야동|포르노|성인방|조건만남|창녀|걸레년|한남충|한녀충|틀딱|맘충|짱깨|쪽바리|장애충|도박|카지노|토토사이트|대출|돈벌기|운영자|운영진|관리자|공식계정|두칸공식|고객센터|fuck|fuk|shit|bitch|cunt|dick|porn|sex|nigg[ae]|nigger|faggot|asshole|sibal|ssibal|tlqkf|admin|official|support/;
+  function valid(value) {
+    if (typeof value !== 'string' || !allowed.test(value)) return false;
+    const lower = value.toLowerCase();
+    const plain = lower.replace(/[0-9]/g,'');
+    const folded = lower.replace(/[0134578]/g,c=>'oieastb'['0134578'.indexOf(c)]);
+    return ![plain,folded].some(s => blocked.test(s) || blocked.test(s.replace(/(.)\1+/g,'$1'))) &&
+      !/^(?:18놈|18년|시8|씨8|개18|18새끼|관리인|두칸운영|system|staff|root|1p|2p)$/.test(lower);
+  }
+  function error(value) {
+    if (!allowed.test(value)) return '한글, 영문, 숫자로 2~8자를 입력해 주세요. 숫자만 쓸 수는 없어요.';
+    return valid(value) ? '' : '사용할 수 없는 닉네임이에요. 다른 이름을 골라 주세요.';
+  }
+  return {valid,error};
+})();
+if (typeof module !== 'undefined') module.exports = DukanNames;
+
+'use strict';
 const DukanModes = ((d) => {
+  const names = typeof module !== 'undefined' ? require('./ranking/names.cjs') : DukanNames;
+  const named = value => names.valid(value) ? {name:value} : {};
+  // Legacy links have no suffix. Bind compact UTF-8 names to the original
+  // replay code with a checksum, keeping all edit credentials out of links.
+  function attach(code, labels) {
+    if (!labels.some(Boolean)) return code;
+    const bytes = new TextEncoder().encode(labels.join(','));
+    const data = new Uint8Array(bytes.length + 4);
+    data.set(bytes);
+    new DataView(data.buffer).setUint32(bytes.length,checksum(new TextEncoder().encode(code + '.' + labels.join(','))));
+    return code + '.' + base64(data);
+  }
+  function detach(input, maxCount) {
+    if (typeof input !== 'string') throw Error('link');
+    const [code,extra,...rest] = input.split('.');
+    if (extra === undefined) return [code,null];
+    if (rest.length || extra.length > Math.ceil((25*maxCount+4)*4/3) || !/^[a-zA-Z0-9_-]+$/.test(extra)) throw Error('names');
+    const bytes = Uint8Array.from(atob(extra.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const labels = new TextDecoder('utf-8',{fatal:true}).decode(bytes.slice(0,-4)).split(',');
+    if (labels.length>maxCount || !labels.every(n => !n || names.valid(n)) || attach(code,labels) !== input) throw Error('names');
+    return [code,labels];
+  }
   function grade(answer, word) {
     return {word, colors:d.score(answer, word), tiles:[...word].map((c,i) => d.tileState(answer[i], c))};
   }
@@ -909,16 +1030,18 @@ const DukanModes = ((d) => {
     view.setUint16(2, day);
     if (timed) view.setUint32(4, game.seconds);
     if (timed && day && game.player) view.setUint32(8, game.player);
-    return seal(data, timed ? 12 : 4, words);
+    return attach(seal(data, timed ? 12 : 4, words),[named(game.name).name]);
   }
   function unpack(code, dictionary, topics, order, today) {
-    if (typeof code !== 'string' || !/^[a-zA-Z0-9_-]{22,59}$/.test(code)) return null;
     try {
+      const [raw,labels] = detach(code,1);
+      code = raw;
+      if (!/^[a-zA-Z0-9_-]{22,59}$/.test(code)) return null;
       const payload = decode(code, 3, 12, d.limit+1) || decode(code, 1, 4, d.limit+1);
       if (!payload || payload.flag > 1) return null;
       const {view, words, flag} = payload;
       const day = view.getUint16(2);
-      const game = {day, hinted:!!flag, answer:words.shift(), guesses:words};
+      const game = {day, hinted:!!flag, answer:words.shift(), guesses:words,...named(labels?.[0])};
       if (view.getUint8(0) === 3) {
         game.seconds = view.getUint32(4);
         if (!validSeconds(game.seconds)) return null;
@@ -933,6 +1056,9 @@ const DukanModes = ((d) => {
     const animals = ['여우','토끼','수달','오리','판다','참새','고래','물개','사슴','다람쥐'];
     return colors[id%10] + animals[Math.floor(id/10)%10] + String(Math.floor(id/100)%100).padStart(2,'0');
   }
+  function displayName(s) {
+    return names.valid(s.name) ? s.name : s.player ? alias(s.player) : '친구';
+  }
   function scoreOrder(a,b) { return a.tries - b.tries || a.seconds - b.seconds; }
   function validScore(s) {
     return !!s && positiveUint32(s.player) &&
@@ -941,14 +1067,14 @@ const DukanModes = ((d) => {
   }
   function dailyScore(game, day) {
     if (!day || game.day !== day || !game.guesses.includes(game.answer)) return null;
-    const score = {player:game.player, tries:game.guesses.length, seconds:game.seconds, hinted:game.hinted};
+    const score = {player:game.player,...named(game.name), tries:game.guesses.length, seconds:game.seconds, hinted:game.hinted};
     return validScore(score) ? score : null;
   }
   function standings(scores) {
     const unique = new Map();
     for (const s of scores) {
       if (!validScore(s) || unique.has(s.player)) continue;
-      unique.set(s.player, {player:s.player, tries:s.tries, seconds:s.seconds, hinted:s.hinted});
+      unique.set(s.player, {player:s.player,...named(s.name), tries:s.tries, seconds:s.seconds, hinted:s.hinted});
     }
     const list = [...unique.values()].sort((a,b) => scoreOrder(a,b) || a.player - b.player);
     list.forEach((s,i) => {
@@ -967,12 +1093,13 @@ const DukanModes = ((d) => {
       view.setUint32(4+8*i,s.player);
       view.setUint32(8+8*i,s.seconds*16 + s.tries*2 + Number(s.hinted));
     });
-    return seal(data,data.length-4,[]);
+    return attach(seal(data,data.length-4,[]),list.map(s=>s.name));
   }
   function unpackRanks(code, day) {
-    if (typeof code !== 'string' || code.length > Math.ceil((8 + 8*rankingLimit)*4/3) ||
-        !/^[a-zA-Z0-9_-]+$/.test(code)) return null;
     try {
+      const [raw,labels] = detach(code,rankingLimit);
+      code = raw;
+      if (code.length > Math.ceil((8 + 8*rankingLimit)*4/3) || !/^[a-zA-Z0-9_-]+$/.test(code)) return null;
       const data = Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
       const view = new DataView(data.buffer);
       if (data.length < 16 || data.length%8 || data[0] !== 5 || data[1] || view.getUint16(2) !== day ||
@@ -982,9 +1109,9 @@ const DukanModes = ((d) => {
         const flags = view.getUint32(i+4);
         const score = {player:view.getUint32(i), tries:(flags>>1)&7, seconds:flags>>>4, hinted:!!(flags&1)};
         if (!validScore(score)) return null;
-        list.push(score);
+        list.push({...score,...named(labels?.[list.length])});
       }
-      return list;
+      return labels && labels.length !== list.length ? null : list;
     } catch { return null; }
   }
   const emoji = {hit:'🟩', near:'🟨', miss:'⬜', '':''};
@@ -998,7 +1125,7 @@ const DukanModes = ((d) => {
     const rows = game.guesses.map(w => emojiRow(d.score(game.answer, w)));
     return ['🧩 ' + (day ? '오늘의 두칸' : '두칸 연습') + ' ' + result +
       (validSeconds(game.seconds) ? ' · ⏱ ' + timeLabel(game) : ''), ...rows,
-      (day && game.player && validSeconds(game.seconds) ? alias(game.player) + ' · ' : '') +
+      (names.valid(game.name) || (day && game.player && validSeconds(game.seconds)) ? displayName(game) + ' · ' : '') +
       '💡 ' + (game.hinted ? '힌트 사용' : '힌트 없이 도전'),
       win ? '난 ' + game.guesses.length + '번 만에 맞혔어. 넌 몇 번?' : '이번 판은 놓쳤어. 넌 맞힐 수 있어?',
       '다 풀면 내 추리 과정이 열려!', url + '#play=' + pack(game, day)].join('\n');
@@ -1028,24 +1155,29 @@ const DukanModes = ((d) => {
       data.set(board.points,23);
     }
     const owners = offset === 29 ? board.rows.map(r=>r.owner) : null;
-    const link = url + '#match=' + seal(data, offset, words, owners);
+    const labels = board.names?.length === 2 && board.names.every(names.valid) ? board.names : [];
+    const link = url + '#match=' + attach(seal(data, offset, words, owners),labels);
+    const label = seat => labels.length ? labels[seat] + ' ' : '';
     const rows = board.rows.map((row,i) => {
       const seat = board.seat(i);
-      return (i+1) + '. ' + (seat ? '🟡 2P ' : '🟢 1P ') + row.word + '  ' + emojiRow(row.colors);
+      return (i+1) + '. ' + (seat ? '🟡 2P ' : '🟢 1P ') + label(seat) + row.word + '  ' + emojiRow(row.colors);
     });
     const title = board.speed ? '스피드 · ' + board.stage + '라운드' : '번갈아 · ' + board.round + '판';
     const detail = rows.length + '번째에 정답' + (board.passes ? ' · 시간 초과 ' + board.passes + '회' : '');
     const text = ['🧩 두칸 2인 대결 · ' + title,
-      '🏆 ' + (board.winner+1) + 'P ' + (board.final ? '승리! ' : '득점! ') + detail,
+      '🏆 ' + (board.winner+1) + 'P ' + label(board.winner) + (board.final ? '승리! ' : '득점! ') + detail,
       ...(board.speed ? ['라운드 점수  ' + board.points.join(' : ')] : []),
       '방 전적  1P ' + board.wins[0] + '승 ' + board.wins[1] + '패  /  2P ' +
         board.wins[1] + '승 ' + board.wins[0] + '패', seats(sender),
-      '1P ' + seatStats(board,0) + '  /  2P ' + seatStats(board,1), '',
+      '1P ' + label(0) + seatStats(board,0) + '  /  2P ' + label(1) + seatStats(board,1), '',
       ...rows, '', '전체 대결 기록 보기', link].join('\n');
     return {text, link};
   }
   function unpackDuel(code, dictionary, topics) {
     try {
+      const [raw,labels] = detach(code,2);
+      if (labels && (labels.length !== 2 || !labels.every(names.valid))) return null;
+      code = raw;
       const payload = decode(code, 5, 29, 2*dictionary.size) ||
         decode(code, 4, 14, dictionary.size) || decode(code, 2, 6, dictionary.size);
       if (!payload || payload.flag > 2) return null;
@@ -1054,6 +1186,7 @@ const DukanModes = ((d) => {
       const version = view.getUint8(0), kind = version === 5 ? view.getUint8(22) : 0;
       if (!round || !Object.hasOwn(topics, answer) || kind > 1) return null;
       const board = new Match(answer, dictionary, round, kind === 1);
+      if (labels) board.names = labels;
       if (version === 4) board.legacy = true;
       if (version >= 4) board.spent = [view.getUint32(6), view.getUint32(10)];
       const seen = [new Set(),new Set()];
@@ -1200,7 +1333,7 @@ const DukanModes = ((d) => {
   }
   return {grade, finished, validGame, pack, unpack, shareText, Match, receiveBoard, target, turnMs,
     seats, duelShare, unpackDuel, startClock, stopClock, timeLabel, validSeconds, seatStats, seatSeconds,
-    positiveUint32, alias, scoreOrder, dailyScore, standings, packRanks, unpackRanks, rankingLimit};
+    positiveUint32, alias, displayName, validName:names.valid, scoreOrder, dailyScore, standings, packRanks, unpackRanks, rankingLimit};
 })(typeof module !== 'undefined' ? require('./core.js') : Dukan);
 if (typeof module !== 'undefined') module.exports = DukanModes;
 
@@ -1436,6 +1569,8 @@ class DukanRoom {
     this.me = this.host ? 0 : 1;
     this.code = code;
     this.options = options;
+    this.nickname = duelRules.validName(options.nickname) ? options.nickname : null;
+    this.opponent = this.local && duelRules.validName(options.guest) ? options.guest : null;
     this.speed = !this.local && options.mode === 'speed';
     this.now = options.now || Date.now;
     this.usedAnswers = new Set();
@@ -1468,6 +1603,7 @@ class DukanRoom {
     }
     this.opponentCount = 0;
     this.board.spent = [0,0];
+    if (this.nickname) this.board.names = [this.nickname, this.opponent || '친구'];
     this.turnAt = this.now() + (this.speed ? 3000 : 0);
     this.starting = this.speed;
     this.phase = 'playing';
@@ -1493,7 +1629,7 @@ class DukanRoom {
         this.seen = Date.now();
         this.incoming = null;
         this.pending = false;
-        if (!this.host) this.send({type:'sync'});
+        if (!this.host) this.send({type:'sync',name:this.nickname});
       },
       data: msg => {
         if (active() && this.paired && msg && typeof msg === 'object') this.receive(msg);
@@ -1515,7 +1651,10 @@ class DukanRoom {
     if (this.host) {
       if (msg.type === 'sync') {
         this.deadline = 0;
-        if (!this.board) return this.nextRound();
+        if (!this.board) {
+          this.opponent = duelRules.validName(msg.name) ? msg.name : null;
+          return this.nextRound();
+        }
         this.phase = 'playing';
         this.advanceClock();
         return this.publish(0);
@@ -1540,6 +1679,10 @@ class DukanRoom {
         this.options.words, this.options.topics);
       if (!board) return this.fail('대결 기록이 맞지 않아요. 새 방에서 다시 시작해 주세요.');
       if (board.rows.length < msg.total) { this.incoming = board; return; }
+      if (this.nickname) {
+        if (!this.opponent && duelRules.validName(msg.name)) this.opponent = msg.name;
+        board.names = [this.opponent || '친구',this.nickname];
+      }
       this.speed = board.speed;
       this.opponentCount = this.speed ? msg.opponentCount : 0;
       // Durations travel over the wire, never absolute times from the other phone.
@@ -1617,6 +1760,7 @@ class DukanRoom {
   publish(from,event='board') {
     if (!this.local) {
       for (const packet of this.board.packets(from)) {
+        packet.name = this.nickname;
         packet.elapsed = this.now()-this.turnAt;
         packet.opponentCount = this.speed ? this.board.lanes[0].rows.length : 0;
         if (!this.send(packet)) return;
@@ -1652,7 +1796,7 @@ class DukanRoom {
     if (now - this.seen > 24000) return this.lost();
     if (!this.pingAt || now - this.pingAt >= 4000) {
       this.pingAt = now;
-      this.send({type:!this.host && this.phase !== 'playing' ? 'sync' : 'ping'});
+      this.send(!this.host && this.phase !== 'playing' ? {type:'sync',name:this.nickname} : {type:'ping'});
     }
   }
   lost() {
@@ -1749,10 +1893,32 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
   }
   const dailyTable = readRanks() || {day,player:crypto.getRandomValues(new Uint32Array(1))[0] || 1,scores:[]};
   games.daily.player = dailyTable.player;
+  const randomName = () => DukanModes.alias(crypto.getRandomValues(new Uint32Array(1))[0]);
+  const profileKey = storage + 'nickname';
+  function loadName(key,fallback) {
+    try {
+      const saved = localStorage.getItem(key);
+      if (DukanNames.valid(saved)) return saved;
+      localStorage.setItem(key,fallback);
+    } catch {}
+    return fallback;
+  }
+  let nickname = loadName(profileKey,DukanModes.alias(dailyTable.player));
+  let guest = loadName(profileKey + '.guest',randomName());
+  const namedGame = game => ({...game,name:nickname});
+  // A daily edit secret is kept separately from all public IDs and replays.
+  const editStorage = storage + 'dailyEdit';
+  let edit;
+  try { edit = JSON.parse(localStorage.getItem(editStorage)); } catch {}
+  if (edit?.day !== day || edit.player !== dailyTable.player || !/^[a-f0-9]{32}$/.test(edit.key)) {
+    const key = Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+    edit = {day,player:dailyTable.player,key};
+    try { localStorage.setItem(editStorage,JSON.stringify(edit)); } catch {}
+  }
   function updateRanks(incoming = []) {
     if (day !== Dukan.dayNumber()) return [];
-    const mine = DukanModes.dailyScore({...games.daily, day},day);
-    const all = [...(readRanks()?.scores || []), ...dailyTable.scores, ...incoming];
+    const mine = DukanModes.dailyScore({...namedGame(games.daily), day},day);
+    const all = [...incoming, ...(readRanks()?.scores || []), ...dailyTable.scores];
     dailyTable.scores = DukanModes.standings([mine, ...all.filter(s => s && s.player !== dailyTable.player)]);
     try { localStorage.setItem(rankKey, JSON.stringify(dailyTable)); } catch {}
     return dailyTable.scores;
@@ -1763,7 +1929,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
   let participate = true, publicTable = null, posting = null, postFailed = false;
   try { participate = localStorage.getItem(storage + 'participate') !== 'no'; } catch {}
   function ownScore() {
-    return DukanModes.dailyScore({...games.daily, day}, Dukan.dayNumber());
+    return DukanModes.dailyScore({...namedGame(games.daily), day}, Dukan.dayNumber());
   }
   async function requestTable(page, score) {
     if (!onlineRanks || day !== Dukan.dayNumber()) throw Error('expired');
@@ -1777,7 +1943,8 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
         const moves = games.daily.guesses.map(word => dictionary.indexOf(word));
         options.method = 'POST';
         options.headers = {'Content-Type':'application/json'};
-        options.body = JSON.stringify({day,player:score.player,seconds:score.seconds,hinted:score.hinted,moves});
+        options.body = JSON.stringify({day,player:score.player,name:score.name,editKey:edit.key,
+          seconds:score.seconds,hinted:score.hinted,moves});
       } else {
         url += '?player=' + dailyTable.player + '&page=' + page;
       }
@@ -1792,7 +1959,13 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
           (data.mine && (!entry(data.mine) || data.mine.player !== dailyTable.player || !positive(data.mine.page))) ||
           (score && !data.mine)) throw Error('invalid');
       publicTable = data;
-      if (data.mine) postFailed = false;
+      if (data.mine) {
+        postFailed = false;
+        if (score && data.mine.name === score.name) {
+          edit.registered = true;
+          try { localStorage.setItem(editStorage,JSON.stringify(edit)); } catch {}
+        }
+      }
       return data;
     } finally { clearTimeout(timeout); }
   }
@@ -1801,7 +1974,15 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     const score = ownScore();
     if (!onlineRanks || !score) return Promise.resolve(null);
     postFailed = false;
-    posting = requestTable(1, score).catch(() => {
+    // Keep a rename made in flight in the same promise the ranking view awaits.
+    posting = (async () => {
+      let sent = score;
+      for (;;) {
+        const table = await requestTable(1,sent);
+        if (!edit.registered || sent.name === nickname) return table;
+        sent = {...sent,name:nickname};
+      }
+    })().catch(() => {
       postFailed = true;
       return null;
     }).finally(() => {
@@ -1986,6 +2167,16 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     } else {
       $('puzzle').innerHTML = friendGame() ? '친구의 도전장' : daily ? icon('calendar') + dateLabel : '연습 문제';
     }
+    $('my-name').hidden = duel;
+    $('lineup').hidden = !duel;
+    if (duel) {
+      $('lineup').innerHTML = current().names.map((name,i) =>
+        '<span class="owner p'+i+'">' + (i+1) + 'P ' + name +
+        (!room.local && i === room.me ? ' (나)' : '') + '</span>').join('<b>VS</b>');
+    } else {
+      $('my-name').innerHTML = '<span>' + nickname + '</span>' + icon('pencil');
+      $('my-name').setAttribute('aria-label',nickname + ' 닉네임 변경');
+    }
     $('history').hidden = $('leave').hidden = !duel;
     $('history').disabled = !duel || !visible().guesses.length;
     $('hint').hidden = duel;
@@ -2084,6 +2275,61 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
   }
+  function profileButton(label = '내 닉네임',second = false) {
+    return '<button type="button" class="nickname" id="' + (second ? 'edit-guest' : 'edit-name') + '">' +
+      '<small>' + label + '</small>' + (second ? guest : nickname) + icon('pencil') + '</button>';
+  }
+  let nameBack;
+  function editName(back,second = false) {
+    if (room || preview?.busy) return;
+    nameBack = back;
+    const initial = second ? guest : nickname;
+    popup(second ? '2P 닉네임 변경' : '닉네임 변경',
+      '<form id="name-form"><label for="new-name">한글·영문·숫자 2~8자</label>' +
+      '<div class="name-field"><input id="new-name" autocomplete="off" autocapitalize="off" ' +
+      'spellcheck="false" enterkeyhint="done" aria-describedby="name-error">' +
+      '<button type="button" id="shuffle-name">' + icon('redo') + '랜덤</button></div>' +
+      '<p id="name-error" role="alert"></p><p class="name-info">' +
+      (second ? '한 기기로 대결할 때 두 번째 플레이어와 결과 공유에 쓰여요.' :
+        '랭킹, 대결, 공유한 기록에 보여요. 실명이나 연락처는 쓰지 마세요.') +
+      '<br>이 브라우저에 저장되며 다른 사람과 같은 이름을 쓸 수 있어요.</p>' +
+      '<button class="action" id="save-name">저장하기</button></form>',null,null,'profile');
+    const field = $('new-name'), error = $('name-error');
+    field.value = initial;
+    field.oninput = () => { error.textContent = ''; field.removeAttribute('aria-invalid'); };
+    $('shuffle-name').onclick = () => {
+      let next;
+      do { next = randomName(); } while (next === field.value || next === (second ? nickname : guest));
+      field.value = next;
+      field.oninput();
+    };
+    $('name-form').onsubmit = e => {
+      e.preventDefault();
+      const value = field.value.trim().normalize('NFC');
+      const message = DukanNames.error(value);
+      if (message) {
+        error.textContent = message;
+        field.setAttribute('aria-invalid','true');
+        field.focus();
+        return;
+      }
+      let persisted = true;
+      try { localStorage.setItem(profileKey + (second ? '.guest' : ''),value); } catch { persisted = false; }
+      if (second) guest = value;
+      else nickname = value;
+      const changed = !second && initial !== value;
+      if (changed) {
+        updateRanks();
+        if (edit.registered) postScore();
+      }
+      render();
+      dismiss();
+      if (!dialog.open) toast(persisted ? '닉네임을 저장했어요' : '이 화면에서만 이름이 유지돼요');
+    };
+    field.focus();
+    field.select();
+  }
+  $('my-name').onclick = () => editName();
   function help() {
     popup('두칸 하는 법',
       (inMatch() ? '<p>' + rules(room.speed) + '</p><p>횟수 제한은 없어요. ' +
@@ -2096,7 +2342,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
       '<li>같은 자모는 정답에 있는 수만큼, 제자리부터 표시해요.</li>' +
       '<li>정답과 아주 비슷한 낱말은 추천에 뜨지 않아요. 정답은 직접 입력해 주세요.</li>' +
       '<li>혼자 할 때는 첫 입력이나 힌트부터, 번갈아 대결은 각자 자기 차례에 쓴 시간을 재요. 스피드는 동시에 시작해 마지막 제출까지 재요.</li>' +
-      '<li>오늘의 문제에서 전체 랭킹 참여를 켜면 성공할 때 낱말 번호로 정답을 확인해요. 오늘의 별명·횟수·초·힌트 여부만 공개해요. 제출 전에 참여를 끌 수 있어요.</li>' +
+      '<li>오늘의 문제에서 전체 랭킹 참여를 켜면 성공할 때 낱말 번호로 정답을 확인해요. 닉네임·횟수·초·힌트 여부만 공개해요. 제출 전에 참여를 끌 수 있어요.</li>' +
       '<li>쓴 낱말을 누르면 판정을 크게 볼 수 있어요.</li></ul>' +
       '<button id="more-credits"><u>낱말 자료 보기</u></button>', '알겠어요');
     $('more-credits').onclick = credits;
@@ -2180,7 +2426,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     if (!list.length) return '<p class="rank-empty">아직 등록된 기록이 없어요.</p>';
     return '<ol class="rank-list">' + list.map(s =>
       '<li' + (s.player === dailyTable.player ? ' class="mine"' : '') + '><b>' + s.rank +
-      '위</b><span>' + DukanModes.alias(s.player) + (s.player === dailyTable.player ? ' (나)' : '') +
+      '위</b><span>' + DukanModes.displayName(s) + (s.player === dailyTable.player ? ' (나)' : '') +
       (s.hinted ? '<small>힌트</small>' : '') + '</span><strong>' + s.tries + '회</strong><span>' +
       s.seconds + '초</span></li>').join('') + '</ol>';
   }
@@ -2190,7 +2436,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     const tabs = onlineRanks ? '<div class="rank-tabs"><button id="global-tab" aria-pressed="' +
       !friends + '">전체</button><button id="friend-tab" aria-pressed="' + friends + '">친구</button></div>' : '';
     popup((onlineRanks ? '오늘의 랭킹' : '오늘의 친구 랭킹') + document.querySelector('.brand svg').outerHTML,
-      '<div class="recap">' + tabs + '<div id="score-view" aria-live="polite"></div></div>',
+      '<div class="recap">' + profileButton() + tabs + '<div id="score-view" aria-live="polite"></div></div>',
       back ? '결과로 돌아가기' : done ? '내 결과 보기' : '오늘 문제 풀기',
       back || (done ? result : null), 'ranking');
     $('dialog-title').classList.add('recap-heading');
@@ -2198,6 +2444,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
       $('global-tab').onclick = () => ranking(back, false);
       $('friend-tab').onclick = () => ranking(back, true);
     }
+    $('edit-name').onclick = () => editName(() => ranking(back,friends));
     const view = $('score-view');
     const own = dailyTable.player;
     const rule = '<p class="note">' + dateLabel + ' · 적은 횟수 먼저, 같으면 짧은 시간 순</p>';
@@ -2205,16 +2452,17 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
       const {mine,total,rows,page,pages} = table;
       const heading = mine ? total + '명 중 <b>' + mine.rank + '위</b>' :
         total ? '<b>' + total + '명</b> 성공' : '첫 기록을 기다려요!';
-      const signup = !friends && !mine && ownScore();
+      const outdated = !friends && mine && mine.name !== nickname && edit.registered;
+      const signup = !friends && (!mine || outdated) && ownScore();
       const pager = !friends && pages > 1 ? '<div class="pager"><button id="rank-prev"' +
         (page <= 1 ? ' disabled' : '') + '>← 이전</button><span>' + page + ' / ' + pages +
         '</span><button id="rank-next"' + (page >= pages ? ' disabled' : '') + '>다음 →</button></div>' : '';
       const info = friends ? '내 기록과 이 기기에서 연 친구 링크의 기록을 모아요.' :
-        '오늘의 문제를 맞힌 참여자의 별명·횟수·시간·힌트 사용 여부를 공개해요.';
+        '오늘의 문제를 맞힌 참여자의 닉네임·횟수·시간·힌트 사용 여부를 공개해요.';
       view.innerHTML = '<div class="rank-heading"><h3>' + heading + '</h3>' +
         (friends ? '' : '<button aria-label="순위 새로고침" id="rank-refresh">' + icon('redo') + '</button>') +
         '</div>' + rule + (signup ? '<button class="action honey" id="rank-submit">' +
-          (postFailed ? '내 기록 다시 등록하기' : '내 기록 등록하기') + '</button>' : '') +
+          (outdated ? '닉네임 다시 반영하기' : postFailed ? '내 기록 다시 등록하기' : '내 기록 등록하기') + '</button>' : '') +
         (mine && mine.page && mine.page !== page ? '<button class="text-btn" id="find-mine">내 순위로 이동</button>' : '') +
         scoreRows(rows) + pager + '<p class="note">' + info + '</p>' +
         (done && !ownScore() ? '<p class="note">시간을 잰 판에서 정답을 맞히면 순위에 올라요.</p>' : '') +
@@ -2279,8 +2527,8 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
       ? us.seconds - friend.seconds : 0;
     const title = mine === theirs && !tieBreak ? (mine === Infinity ? '둘 다 아쉬웠어요' : '같은 횟수로 성공!') :
       (mine < theirs || tieBreak < 0 ? '내가 이겼어요!' : '친구가 이겼어요!');
-    const text = shareText(us, friend.day, baseURL);
-    const columns = replayColumn('친구', friend) + replayColumn('나', us);
+    const text = shareText(namedGame(us), friend.day, baseURL);
+    const columns = replayColumn(DukanModes.displayName(friend), friend) + replayColumn(nickname + ' (나)', us);
     recap('두 사람의 풀이', title, '정답은 ‘' + us.answer + '’',
       '<div class="comparison">' + columns +
       '</div><button class="text-btn" id="replay">다시 재생</button>' + rankButton() + shareControls() +
@@ -2299,16 +2547,17 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     const g = current(), {answer, guesses, hinted} = g;
     const next = mode !== 'practice' && games.practice.guesses.length && !finished(games.practice);
     const stamp = mode === 'daily' ? day : mode === 'challenge' ? friend.day : 0;
-    const text = shareText(g, stamp, baseURL);
+    const text = shareText(namedGame(g), stamp, baseURL);
     const link = text.slice(text.lastIndexOf('\n')+1);
     const won = guesses.includes(answer);
     recap('내 결과', '<b>' + guesses.length + '회 · ' + timeLabel(g) + '</b> ' + (won ? '성공!' : '실패'),
       '정답은 ‘' + answer + '’ · ' + topics[answer] + (hinted ? ' · 힌트 사용' : won ? ' · 힌트 없이 성공' : ' · 힌트 미사용'),
-      '<div class="moves">' + replayWords(g) + '</div>' + document.querySelector('.controls .legend').outerHTML + rankButton() +
+      profileButton() + '<div class="moves">' + replayWords(g) + '</div>' + document.querySelector('.controls .legend').outerHTML + rankButton() +
       (friendGame() ? '<button id="compare" class="action honey">친구와 추리 비교하기</button>' : '') +
       shareControls() + '<p class="note">' + (friendGame() ? '답장을 보내면 친구도 풀이를 비교할 수 있어요.' :
         '친구가 다 풀면 내 풀이가 공개돼요.') + '</p>',
       next ? '연습 이어 하기' : '새 연습 문제', () => switchTo('practice', !next));
+    $('edit-name').onclick = () => editName(result);
     if (friendGame()) $('compare').onclick = comparison;
     if ($('rank-result')) $('rank-result').onclick = () => ranking(result);
     bindShare(text, link);
@@ -2358,7 +2607,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     const puzzle = isToday ? '오늘의 문제' : friend.day ? '지난 두칸' : '연습 문제';
     const won = friend.guesses.includes(friend.answer);
     recap(puzzle, '친구의 도전장',
-      (friend.player ? DukanModes.alias(friend.player) : '친구 기록') + ' · ' +
+      DukanModes.displayName(friend) + ' · ' +
         friend.guesses.length + '회 · ' + timeLabel(friend) + ' · ' + (won ? '성공' : '실패') +
         (friend.hinted ? ' · 힌트 사용' : ''),
       hiddenMoves(friend) + '<p class="note">문제를 다 풀면 친구가 낸 낱말을 볼 수 있어요.</p>',
@@ -2367,7 +2616,8 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
 
   function lobby(code = '', problem = '') {
     if (room) return;
-    popup('2인 대결', '<div class="duel-modes" role="group" aria-label="방 만들기 모드">' +
+    popup('2인 대결', '<div class="lobby-names">' + profileButton('나') + profileButton('한 기기 2P',true) +
+      '</div><div class="duel-modes" role="group" aria-label="방 만들기 모드">' +
       '<button id="turns-mode">' + icon('swap') + '번갈아</button>' +
       '<button id="speed-mode">' + icon('bolt') + '스피드</button></div>' +
       '<p id="duel-rules" class="center" aria-live="polite"></p>' +
@@ -2385,6 +2635,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
       $('speed-mode').setAttribute('aria-pressed',speed);
       $('duel-rules').innerHTML = rules(speed) + '<small>' +
         (speed ? '두 기기가 필요해요. 상대의 낱말은 라운드 후 공개해요.' : '한 기기 또는 두 기기로 횟수 제한 없이 즐겨요.') + '</small>';
+      $('edit-guest').hidden = speed;
       $('local').hidden = speed;
       $('create').textContent = (speed ? '스피드' : '번갈아') + ' 방 만들기';
     }
@@ -2393,6 +2644,8 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     select(duelMode);
     const entry = $('code');
     entry.value = code;
+    $('edit-name').onclick = () => editName(() => lobby(entry.value));
+    $('edit-guest').onclick = () => editName(() => lobby(entry.value),true);
     $('room-error').textContent = problem;
     entry.oninput = () => {
       const text = entry.value.normalize('NFKC');
@@ -2417,7 +2670,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     seenRound = seenMoves = seenPasses = 0;
     seenWinner = false;
     const r = room = new DukanRoom(kind, code, {
-      choose:randomAnswer, words, topics, mode:duelMode,
+      choose:randomAnswer, words, topics, mode:duelMode, nickname, guest,
       change(type, reason) {
         if (room !== r) return;
         if (type === 'waiting') return waiting();
@@ -2452,7 +2705,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
       (room.speed ? '친구가 입장하면 3초 뒤 동시에 시작해요.' : '친구가 입장하면 방장이 먼저 시작해요.') + '</p>' +
       shareControls('invite') + '<p class="note">대결이 끝날 때까지 이 화면을 닫지 마세요.</p>',
       '방 나가기', () => exitRoom(), 'waiting');
-    bindShare('두칸에서 한 판 할래? ' + label + '\n방 번호 ' + code + '\n' + link, link, 'invite');
+    bindShare(nickname + '님의 초대 · 두칸에서 한 판 할래? ' + label + '\n방 번호 ' + code + '\n' + link, link, 'invite');
   }
   function exitRoom(name = returnMode) {
     if (!room) return;
@@ -2570,26 +2823,25 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     };
   }
   function sharedMatch({board, sender}) {
-    const names = sender === null ? ['1P','2P'] : ['1P 방장','2P 참가자'];
+    const names = board.names ? board.names.map((n,i)=>(i+1)+'P '+n) :
+      sender === null ? ['1P','2P'] : ['1P 방장','2P 참가자'];
     const note = sender === null ? '' : '<p class="note">보낸 사람 · ' + names[sender] + '</p>';
-    duelRecap(board, names, (board.winner+1) + 'P ' + (board.speed ? (board.final ? '최종 승리!' : '라운드 승리!') : '승리!'), note, '나도 두칸 하기', cleanHash, 'report');
+    duelRecap(board, names, (board.names?.[board.winner] || (board.winner+1)+'P') + ' ' + (board.speed ? (board.final ? '최종 승리!' : '라운드 승리!') : '승리!'), note, '나도 두칸 하기', cleanHash, 'report');
   }
   function matchResult() {
     const b = current();
     const sender = room.local ? null : room.me;
     const {text, link} = DukanModes.duelShare(b, sender, baseURL);
-    const winner = b.speed ? (b.final ? '최종 승자는 ' : '이번 라운드 승자는 ') +
-      (b.winner===room.me ? '나!' : '친구!') : room.local ? player(b.winner) + ' 승리!' :
-      b.winner === room.me ? '내가 이겼어요!' : '친구가 이겼어요!';
+    const winner = b.names[b.winner] + (b.speed ? b.final ? ' 최종 승리!' : ' 라운드 승리!' : ' 승리!');
     const label = room.local ? '한 판 더' : room.pending ? '보내는 중…' :
       b.again[room.me] ? '준비 취소' : !b.final ? '다음 라운드' : b.again[1-room.me] ? '재대결 수락' : '재대결 신청';
     const note = room.closed ? '친구가 방을 나갔어요.' : room.phase === 'reconnecting' ? '다시 연결하고 있어요.' :
       b.again[room.me] ? '친구의 수락을 기다리고 있어요.' : b.again[1-room.me] ? '친구가 준비됐어요!' :
       b.speed ? (b.final ? '재대결은 0 대 0으로 시작해요.' : '둘 다 준비하면 다음 라운드를 시작해요.') :
       '다음 판은 ' + player(b.round%2) + '부터 시작해요.';
-    const names = [0,1].map(seat => room.local ? player(seat) : player(seat) + ' · ' + (seat+1) + 'P');
+    const names = b.names.map((n,i) => (i+1) + 'P ' + n + (!room.local && i === room.me ? ' (나)' : ''));
     duelRecap(b, names, winner, shareControls('match') +
-      '<p class="note">두 사람의 낱말과 판정이 모두 공유돼요.</p>' +
+      '<p class="note">두 사람의 닉네임과 낱말, 판정이 공유돼요.</p>' +
       '<p class="rematch-note">' + note + '</p>' +
       '<div class="match-actions">' +
         (room.closed ? '' : '<button id="again" class="action honey">' + label + '</button>') +
@@ -2609,7 +2861,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     const rows = b.rows.slice(start,end).map((r,j) => {
       const i = start + j;
       return '<div class="log-item"><span>' + (i+1) + '번째</span><b class="owner p' + ownerAt(i) + '">' +
-        player(ownerAt(i)) +
+        current().names[ownerAt(i)] +
         '</b><div class="replay-word" role="img" aria-label="'+ r.word +'">' +
         scoredWord(r) + '</div></div>';
     }).join('');
@@ -2651,6 +2903,12 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
   $('credits').onclick = credits;
   function dismiss() {
     if (room && !inMatch()) return exitRoom();
+    if (scene === 'profile') {
+      const back = nameBack;
+      nameBack = null;
+      scene = '';
+      if (back) return back();
+    }
     if (scene === 'report') cleanHash();
     dialog.close();
   }
