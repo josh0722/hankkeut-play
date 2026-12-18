@@ -407,6 +407,43 @@ nav button{white-space:nowrap}
   .duel-players{margin-top:9px}
   #rank-result+.share-buttons{margin-top:10px}
 }
+
+/* Daily leaderboard */
+.participate{display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;
+  color:#146b50;font-size:13px;font-weight:700;margin-left:5px}
+.participate input{appearance:auto;accent-color:#147e59;width:15px;height:15px;margin:0}
+.rank-tabs{display:flex;background:#edf1eb;border:1px solid var(--line);border-radius:12px;padding:3px;margin:0 0 14px}
+.rank-tabs button{flex:1;font-size:15px;padding:8px;border-radius:9px;color:#506058}
+.rank-tabs [aria-pressed=true]{background:#176e50;color:white;box-shadow:0 1px 3px #15442b29}
+.rank-heading{position:relative;display:grid;align-items:center;justify-items:center;min-height:33px}
+.rank-heading h3{margin:0;padding:0 31px;word-break:keep-all}
+#rank-refresh{position:absolute;right:0;color:#146b50;padding:6px}
+#rank-refresh svg{width:19px;height:19px}
+#content .rank-heading+.note{margin-top:3px}
+#content #rank-submit,#content #rank-retry{margin-top:12px;font-size:15px;height:42px}
+.rank-list{max-height:clamp(120px,calc(88dvh - 390px),300px)}
+#rank-submit+.rank-list{max-height:clamp(104px,calc(88dvh - 448px),300px)}
+#content .rank-list li{grid-template-columns:1.4fr 4fr 1fr 1.9fr}
+.rank-list li b{white-space:nowrap}
+.rank-list small{vertical-align:1px}
+#score-view .pager{font-size:13px}
+#score-view .pager button{padding:6px 0}
+#score-view .pager button:disabled{opacity:.35}
+@media(max-width:380px){
+  .counter{gap:5px;font-size:12px}
+  .participate{font-size:12px;margin-left:3px}
+  .participate input{width:14px;height:14px}
+  #rank-result{font-size:13px}
+}
+@media(max-height:620px){
+  .rank-tabs{margin-bottom:6px}
+  .rank-tabs button{padding:5px}
+  #score-view .rank-list{margin:7px 0;max-height:111px}
+  #content #score-view .rank-list li{padding:6px 4px}
+  #content #score-view .note{font-size:12px;line-height:1.35;margin-top:5px}
+  #score-view .share-buttons{margin-top:9px}
+  #content #rank-submit{height:36px;margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -451,7 +488,7 @@ nav button{white-space:nowrap}
       <div class="sheet-head">
         <h1 id="puzzle"></h1>
         <div class="tools">
-          <button id="ranking" aria-label="오늘의 친구 랭킹"><svg><use href="#trophy"/></svg>랭킹</button>
+          <button id="ranking" aria-label="오늘의 랭킹"><svg><use href="#trophy"/></svg>랭킹</button>
           <button class="icon-button" id="restart" aria-label="다른 연습 문제" title="다른 연습 문제" hidden><svg><use href="#redo"/></svg></button>
           <button id="hint"><svg><use href="#bulb"/></svg><span>주제 힌트</span></button>
           <button id="history" hidden>기록</button>
@@ -1519,6 +1556,58 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     return dailyTable.scores;
   }
   updateRanks();
+  const rankAPI = 'https://dukan-ranking.vercel.app/api/daily';
+  const onlineRanks = location.origin === 'https://josh0722.github.io';
+  let participate = true, publicTable = null, posting = null, postFailed = false;
+  try { participate = localStorage.getItem(storage + 'participate') !== 'no'; } catch {}
+  function ownScore() {
+    return DukanModes.dailyScore({...games.daily, day}, Dukan.dayNumber());
+  }
+  async function requestTable(page, score) {
+    if (!onlineRanks || day !== Dukan.dayNumber()) throw Error('expired');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const options = {signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'};
+      let url = rankAPI;
+      if (score) {
+        const dictionary = [...words];
+        const moves = games.daily.guesses.map(word => dictionary.indexOf(word));
+        options.method = 'POST';
+        options.headers = {'Content-Type':'application/json'};
+        options.body = JSON.stringify({day,player:score.player,seconds:score.seconds,hinted:score.hinted,moves});
+      } else {
+        url += '?player=' + dailyTable.player + '&page=' + page;
+      }
+      const response = await fetch(url, options);
+      if (!response.ok) throw Error('unavailable');
+      const data = await response.json();
+      const positive = DukanModes.positiveUint32;
+      const entry = s => positive(s?.player) && positive(s.rank) && positive(s.tries) && s.tries <= limit &&
+        positive(s.seconds) && typeof s.hinted === 'boolean';
+      if (data.day !== day || day !== Dukan.dayNumber() || !Number.isSafeInteger(data.total) || data.total < 0 ||
+          !positive(data.page) || !positive(data.pages) || !Array.isArray(data.rows) || !data.rows.every(entry) ||
+          (data.mine && (!entry(data.mine) || data.mine.player !== dailyTable.player || !positive(data.mine.page))) ||
+          (score && !data.mine)) throw Error('invalid');
+      publicTable = data;
+      if (data.mine) postFailed = false;
+      return data;
+    } finally { clearTimeout(timeout); }
+  }
+  function postScore() {
+    if (posting) return posting;
+    const score = ownScore();
+    if (!onlineRanks || !score) return Promise.resolve(null);
+    postFailed = false;
+    posting = requestTable(1, score).catch(() => {
+      postFailed = true;
+      return null;
+    }).finally(() => {
+      posting = null;
+      if ($('rank-result')) $('rank-result').innerHTML = rankLabel();
+    });
+    return posting;
+  }
   const current = () => inMatch() ? room.board : games[mode];
   const ended = () => inMatch() ? current().winner !== null : finished(current());
   const canPlay = () => inMatch() ? room.playable : !ended();
@@ -1596,7 +1685,13 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     $('counter').innerHTML = done ? '<button data-result>' + (duel ? '대결 종료' :
       g.guesses.includes(g.answer) ? '정답 성공' : '도전 종료') + ' · 결과 보기</button>' :
       duel ? '번갈아 한 단어씩 · 횟수 무제한' :
-      '<span id="elapsed"></span> · <b>' + count + '/' + limit + '회</b> 제출';
+      '<span id="elapsed"></span> · <b>' + count + '/' + limit + '회</b> 제출' +
+      (mode === 'daily' && onlineRanks ? '<label class="participate"><input type="checkbox" id="participate"' +
+        (participate ? ' checked' : '') + '>전체 랭킹 참여</label>' : '');
+    if ($('participate')) $('participate').onchange = e => {
+      participate = e.target.checked;
+      try { localStorage.setItem(storage + 'participate', participate ? 'yes' : 'no'); } catch {}
+    };
     tick();
   }
   function renderDraft() {
@@ -1708,7 +1803,10 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     if (inMatch()) return room.submit(word);
     guesses.push(word);
     stopClock(current());
-    if (mode === 'daily' && ended()) updateRanks();
+    if (mode === 'daily' && ended()) {
+      updateRanks();
+      if (participate && onlineRanks) postScore();
+    }
     raw = '';
     shifted = false;
     save();
@@ -1758,6 +1856,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
       '<li>같은 자모는 정답에 있는 수만큼, 제자리부터 표시해요.</li>' +
       '<li>정답과 아주 비슷한 낱말은 추천에 뜨지 않아요. 정답은 직접 입력해 주세요.</li>' +
       '<li>혼자 할 때는 첫 입력이나 힌트부터, 대결은 각자 자기 차례에 쓴 시간을 재요. 화면을 닫아도 시간은 계속 흘러요.</li>' +
+      '<li>오늘의 문제에서 전체 랭킹 참여를 켜면 성공할 때 낱말 번호로 정답을 확인해요. 오늘의 별명·횟수·초·힌트 여부만 공개해요. 제출 전에 참여를 끌 수 있어요.</li>' +
       '<li>쓴 낱말을 누르면 판정을 크게 볼 수 있어요.</li></ul>' +
       '<button id="more-credits"><u>낱말 자료 보기</u></button>', '알겠어요');
     $('more-credits').onclick = credits;
@@ -1826,37 +1925,86 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
       button, action, name);
     $('dialog-title').classList.add('recap-heading');
   }
+  function rankLabel() {
+    const mine = publicTable?.mine;
+    const message = posting ? '기록 등록 중…' : postFailed ? '등록 다시 시도' :
+      mine ? publicTable.total + '명 중 ' + mine.rank + '위' : '';
+    return icon('trophy') + (onlineRanks ? '오늘의 전체 랭킹' : '오늘의 친구 랭킹') +
+      (message ? ' · ' + message : '') + ' ›';
+  }
   function rankButton() {
     if (mode !== 'daily' || day !== Dukan.dayNumber()) return '';
-    const list = updateRanks();
-    const me = list.find(s => s.player === dailyTable.player);
-    return '<button id="rank-result">' + icon('trophy') + '오늘의 친구 랭킹' +
-      (me ? ' · ' + list.length + '명 중 ' + me.rank + '위' : '') + ' ›</button>';
+    return '<button id="rank-result">' + rankLabel() + '</button>';
   }
-  function ranking(back) {
-    if (day !== Dukan.dayNumber()) return switchTo('daily');
-    const list = updateRanks();
-    const own = dailyTable.player;
-    const mine = list.find(s => s.player === own);
-    const rows = list.map(s => '<li' + (s.player === own ? ' class="mine"' : '') + '><b>' +
-      s.rank + '위</b><span>' + DukanModes.alias(s.player) + (s.player === own ? ' (나)' : '') +
+  function scoreRows(list) {
+    if (!list.length) return '<p class="rank-empty">아직 등록된 기록이 없어요.</p>';
+    return '<ol class="rank-list">' + list.map(s =>
+      '<li' + (s.player === dailyTable.player ? ' class="mine"' : '') + '><b>' + s.rank +
+      '위</b><span>' + DukanModes.alias(s.player) + (s.player === dailyTable.player ? ' (나)' : '') +
       (s.hinted ? '<small>힌트</small>' : '') + '</span><strong>' + s.tries + '회</strong><span>' +
-      s.seconds + '초</span></li>').join('');
-    const message = mine ? list.length + '명 중 <b>' + mine.rank + '위</b>' :
-      !finished(games.daily) ? '오늘 문제에 도전해 봐요!' : '오늘의 친구 기록';
-    const limit = DukanModes.rankingLimit;
-    recap('오늘의 친구 랭킹', message, dateLabel + ' · 적은 횟수 먼저, 같으면 짧은 시간 순',
-      (rows ? '<ol class="rank-list">' + rows + '</ol>' : '<p class="rank-empty">아직 기록이 없어요.</p>') +
-      '<p class="note">내 기록과 이 기기에서 연 친구 링크의 기록을 모아요. 횟수와 시간이 같으면 공동 순위예요.</p>' +
-      (finished(games.daily) && !mine ? '<p class="note">시간을 잰 판에서 정답을 맞히면 순위에 올라요.</p>' : '') +
-      (rows ? shareControls('ranks') + '<p class="note">' + (list.length > limit ? '상위 ' + limit + '명의 ' : '') +
-        '오늘의 별명과 기록만 공유해요. 정답은 숨겨요.</p>' : ''),
-      back ? '결과로 돌아가기' : finished(games.daily) ? '내 결과 보기' : '오늘 문제 풀기',
-      back || (finished(games.daily) ? result : null), 'ranking');
-    if (rows) {
-      const url = baseURL + '#rank=' + DukanModes.packRanks(list, day);
-      bindShare('🏆 ' + dateLabel + ' 두칸 친구 랭킹\n오늘 문제는 몇 번, 몇 초 만에 풀었어?\n' + url,url,'ranks');
+      s.seconds + '초</span></li>').join('') + '</ol>';
+  }
+  function ranking(back, friends = !onlineRanks) {
+    if (day !== Dukan.dayNumber()) return switchTo('daily');
+    const done = finished(games.daily);
+    const tabs = onlineRanks ? '<div class="rank-tabs"><button id="global-tab" aria-pressed="' +
+      !friends + '">전체</button><button id="friend-tab" aria-pressed="' + friends + '">친구</button></div>' : '';
+    popup((onlineRanks ? '오늘의 랭킹' : '오늘의 친구 랭킹') + document.querySelector('.brand svg').outerHTML,
+      '<div class="recap">' + tabs + '<div id="score-view" aria-live="polite"></div></div>',
+      back ? '결과로 돌아가기' : done ? '내 결과 보기' : '오늘 문제 풀기',
+      back || (done ? result : null), 'ranking');
+    $('dialog-title').classList.add('recap-heading');
+    if (onlineRanks) {
+      $('global-tab').onclick = () => ranking(back, false);
+      $('friend-tab').onclick = () => ranking(back, true);
     }
+    const view = $('score-view');
+    const own = dailyTable.player;
+    const rule = '<p class="note">' + dateLabel + ' · 적은 횟수 먼저, 같으면 짧은 시간 순</p>';
+    function draw(table) {
+      const {mine,total,rows,page,pages} = table;
+      const heading = mine ? total + '명 중 <b>' + mine.rank + '위</b>' :
+        total ? '<b>' + total + '명</b> 성공' : '첫 기록을 기다려요!';
+      const signup = !friends && !mine && ownScore();
+      const pager = !friends && pages > 1 ? '<div class="pager"><button id="rank-prev"' +
+        (page <= 1 ? ' disabled' : '') + '>← 이전</button><span>' + page + ' / ' + pages +
+        '</span><button id="rank-next"' + (page >= pages ? ' disabled' : '') + '>다음 →</button></div>' : '';
+      const info = friends ? '내 기록과 이 기기에서 연 친구 링크의 기록을 모아요.' :
+        '오늘의 문제를 맞힌 참여자의 별명·횟수·시간·힌트 사용 여부를 공개해요.';
+      view.innerHTML = '<div class="rank-heading"><h3>' + heading + '</h3>' +
+        (friends ? '' : '<button aria-label="순위 새로고침" id="rank-refresh">' + icon('redo') + '</button>') +
+        '</div>' + rule + (signup ? '<button class="action honey" id="rank-submit">' +
+          (postFailed ? '내 기록 다시 등록하기' : '내 기록 등록하기') + '</button>' : '') +
+        (mine && mine.page && mine.page !== page ? '<button class="text-btn" id="find-mine">내 순위로 이동</button>' : '') +
+        scoreRows(rows) + pager + '<p class="note">' + info + '</p>' +
+        (done && !ownScore() ? '<p class="note">시간을 잰 판에서 정답을 맞히면 순위에 올라요.</p>' : '') +
+        (friends && !rows.length ? '' : shareControls('ranks')) +
+        (friends && total > DukanModes.rankingLimit ? '<p class="note">상위 ' + DukanModes.rankingLimit + '명의 기록을 공유해요.</p>' : '');
+      if ($('rank-refresh')) $('rank-refresh').onclick = () => load(page);
+      if ($('rank-submit')) $('rank-submit').onclick = () => load(1,true);
+      if ($('find-mine')) $('find-mine').onclick = () => load(mine.page);
+      if ($('rank-prev')) $('rank-prev').onclick = () => load(page-1);
+      if ($('rank-next')) $('rank-next').onclick = () => load(page+1);
+      if ($('share')) {
+        const url = friends ? baseURL + '#rank=' + DukanModes.packRanks(rows,day) : baseURL + '#today';
+        const title = friends ? '친구 랭킹' : '전체 랭킹';
+        bindShare('🏆 ' + dateLabel + ' 두칸 ' + title + '\n오늘 문제는 몇 번, 몇 초 만에 풀었어?\n' + url,url,'ranks');
+      }
+    }
+    async function load(page, send = false) {
+      view.innerHTML = '<p class="rank-empty">' + (send || posting ? '기록을 등록하고 있어요…' : '순위를 불러오고 있어요…') + '</p>';
+      const data = await (send ? postScore() : posting || requestTable(page).catch(() => null));
+      if (!dialog.open || view !== $('score-view')) return;
+      if (data) return draw(data);
+      view.innerHTML = '<p class="rank-empty">' + (postFailed ? '내 기록을 등록하지 못했어요.' :
+        '전체 순위를 불러오지 못했어요.') + '<br>내 풀이와 친구 랭킹은 그대로예요.</p>' +
+        '<button class="action honey" id="rank-retry">다시 시도</button>';
+      $('rank-retry').onclick = () => day !== Dukan.dayNumber() ? switchTo('daily') : load(page,postFailed);
+    }
+    if (friends) {
+      const list = updateRanks();
+      draw({rows:list,total:list.length,mine:list.find(s=>s.player===own)});
+    } else load(1);
   }
   $('ranking').onclick = () => ranking();
   // Before the recipient finishes, even the accessible labels describe colors only.
@@ -1927,6 +2075,11 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
   }
   function openLink() {
     if (room || !location.hash) return;
+    if (location.hash === '#today') {
+      cleanHash();
+      switchTo('daily');
+      return ranking();
+    }
     if (location.hash.startsWith('#rank=')) {
       const scores = DukanModes.unpackRanks(location.hash.slice(6), Dukan.dayNumber());
       if (day !== Dukan.dayNumber()) return location.reload();
@@ -1934,7 +2087,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
       if (!scores) return popup('랭킹을 열 수 없어요', '<p>오늘 날짜의 전체 랭킹 링크가 필요해요.</p>', '닫기');
       switchTo('daily');
       updateRanks(scores);
-      return ranking();
+      return ranking(null, true);
     }
     const invite = location.hash.match(/^#room=(\d{6})$/);
     if (invite) { lobby(invite[1]); return; }
