@@ -143,8 +143,6 @@ dialog::backdrop{background:#20312970;backdrop-filter:blur(3px)}
 .mini{gap:4px;justify-content:center}
 .mini span{font-size:19px;font-weight:800}
 #content pre{font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-#content .answer{font-size:38px;letter-spacing:.05em;font-weight:850;color:var(--green);text-align:center;margin:12px 0 18px}
-#content .result{text-align:center}
 #content .action{height:48px;margin-top:22px}
 @media(hover:hover){
   .key:hover,.action:hover,.submit:hover{filter:brightness(.97);transform:translateY(-1px)}
@@ -341,13 +339,24 @@ nav button{white-space:nowrap}
 .log-item>span{width:70px;font-size:14px;color:#526459}
 .log-item .owner{text-align:center;padding:5px}
 .log-item .replay-word{margin:6px 0}
-.match-banner{display:grid;justify-items:center;gap:5px;text-align:center;background:#e5f7ec;
-  border:1.5px solid #b2dbc6;border-radius:15px;padding:14px 8px;margin-bottom:16px}
-.match-banner strong{font-size:32px;line-height:1.2;color:var(--green);letter-spacing:.06em}
-.match-banner small{font-size:13px;font-weight:650}
-#content .rematch-note{margin-top:15px;padding-top:13px;border-top:1px dashed #bdc9bf;
+.duel-players,.duel-moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+.duel-players{margin:14px 0 5px;justify-items:center}
+.duel-players .owner{min-width:70px;padding:4px 12px;border-radius:20px;font-size:14px;font-weight:800}
+.duel-moves{--size:clamp(32px,min(10.5vw,5.9dvh),46px);--pairs:5;
+  max-height:calc((var(--size) + 10px) * var(--pairs));overflow-y:auto;overflow-anchor:none;
+  background:linear-gradient(var(--line),var(--line)) center / 1px 100% no-repeat}
+.duel-moves .replay-word{--size:inherit;gap:6px;margin:0;padding:5px 0}
+.duel-moves .replay-word>span:first-child{font:700 12px/1 system-ui;color:#65736b;min-width:1.5em}
+.duel-moves small{font-size:13px;color:#65736b}
+#content #scroll-note{margin-top:5px;font-size:12px;color:#52625b}
+#content .rematch-note{margin-top:12px;padding-top:10px;border-top:1px dashed #bdc9bf;
   text-align:center;color:#55635b;font-size:14px}
-#content #again,#content #again+#action{margin-top:11px}
+.match-actions{display:flex;gap:10px}
+#content .match-actions .action{margin-top:10px;font-size:15px}
+#content #again+#action{background:white;color:var(--ink);width:70%}
+@media(max-height:785px){.duel-moves{--pairs:4}}
+@media(max-height:705px){.duel-moves{--pairs:3}}
+@media(max-height:630px){.duel-moves{--pairs:2}}
 .pager{justify-content:space-between;gap:12px}
 .pager button{font-size:14px;color:#136842;padding:12px 0}
 .submit:disabled{background:#476454}
@@ -1627,10 +1636,10 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     $('copy').onclick = () => send(false);
   }
   const summary = g => (g.guesses.includes(g.answer) ? g.guesses.length : 'X') + '/' + limit;
-  function recap(title, heading, subtitle, body, button, action) {
+  function recap(title, heading, subtitle, body, button, action, name) {
     popup(title + document.querySelector('.brand svg').outerHTML,
       '<div class="recap"><h3>' + heading + '</h3><p>' + subtitle + '</p>' + body + '</div>',
-      button, action);
+      button, action, name);
     $('dialog-title').classList.add('recap-heading');
   }
   // Before the recipient finishes, even the accessible labels describe colors only.
@@ -1701,7 +1710,7 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     if (invite) { lobby(invite[1]); return; }
     if (location.hash.startsWith('#match=')) {
       const report = DukanModes.unpackDuel(location.hash.slice(7), words, topics);
-      if (report) return historyPage(report, 0);
+      if (report) return sharedMatch(report);
       cleanHash();
       return popup('대결 기록을 열 수 없어요', '<p>친구에게 전체 링크를 다시 받아 주세요.</p>', '닫기');
     }
@@ -1847,6 +1856,53 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     else if (newRound) toast(turnLabel(b.turn) + '예요');
     else if (restored) toast('다시 연결됐어요');
   }
+  // Each row is a pair of consecutive turns. The starter is on the left,
+  // so the columns follow the same seat order as the board after a rematch.
+  function duelRecap(b, names, winner, footer, button, action, name) {
+    const players = [b.seat(0), b.seat(1)].map(seat =>
+      '<span class="owner p' + seat + '">' + names[seat] + '</span>').join('');
+    const previous = name === 'match-result' && scene === name && dialog.open ? $('duel-moves') : null;
+    const fromBottom = previous ? previous.scrollHeight - previous.scrollTop : 0;
+    recap('2인 대결 · ' + b.round + '판', winner,
+      '정답은 ‘' + b.answer + '’ · ' + b.rows.length + '번째에 성공',
+      '<div class="duel-players">' + players + '</div>' +
+      '<div class="duel-moves" id="duel-moves" role="region" aria-label="제출 순서와 낱말"></div>' +
+      '<p id="scroll-note" hidden>위아래로 스크롤해 전체 기록을 볼 수 있어요.</p>' + footer,
+      button, action, name);
+    const list = $('duel-moves');
+    // Keep the winning move visible. Prepend earlier pairs as the player
+    // scrolls up, without building thousands of SVGs when opening a long game.
+    let start = b.rows.length;
+    function earlier() {
+      const end = start;
+      start = Math.max(0, end - end%2 - 60);
+      const turns = b.rows.slice(start, end).map((row, j) => {
+        const i = start + j;
+        const label = (i+1) + '번째, ' + names[b.seat(i)] + ', ' + row.word + '. ' + explanation(row).join('. ');
+        return '<div class="replay-word" role="img" aria-label="' + label + '"><span>' +
+          (i+1) + '</span>' + scoredWord(row) + '</div>';
+      });
+      list.insertAdjacentHTML('afterbegin', turns.join(''));
+    }
+    do { earlier(); } while (start && list.scrollHeight < fromBottom);
+    if (b.rows.length === 1) list.insertAdjacentHTML('beforeend', '<small>낸 낱말 없음</small>');
+    if (list.scrollHeight > list.clientHeight) {
+      list.tabIndex = 0;
+      $('scroll-note').hidden = false;
+    }
+    list.scrollTop = list.scrollHeight - fromBottom;
+    list.onscroll = () => {
+      if (!start || list.scrollTop > 80) return;
+      const height = list.scrollHeight;
+      earlier();
+      list.scrollTop += list.scrollHeight - height;
+    };
+  }
+  function sharedMatch({board, sender}) {
+    const names = sender === null ? ['1P','2P'] : ['1P 방장','2P 참가자'];
+    const note = sender === null ? '' : '<p class="note">보낸 사람 · ' + names[sender] + '</p>';
+    duelRecap(board, names, (board.winner+1) + 'P 승리!', note, '나도 두칸 하기', cleanHash, 'report');
+  }
   function matchResult() {
     const b = current();
     const sender = room.local ? null : room.me;
@@ -1858,42 +1914,38 @@ if (typeof module !== 'undefined') module.exports = DukanRoom;
     const note = room.closed ? '친구가 방을 나갔어요.' : room.phase === 'reconnecting' ? '다시 연결하고 있어요.' :
       b.again[room.me] ? '친구의 수락을 기다리고 있어요.' : b.again[1-room.me] ? '친구가 재대결을 신청했어요.' :
       '다음 판은 ' + player(b.seat(1)) + '부터 시작해요.';
-    popup(winner, '<div class="result"><p>' + b.rows.length + '번째 차례에 정답!</p><div class="answer">' +
-      b.answer + '</div></div>' + shareControls('match') +
-      '<p class="note center">' + (room.local ? '' : '나는 ' + (room.me+1) + 'P예요. ') +
-      '두 사람의 낱말과 판정이 모두 공유돼요.</p>' +
-      '<button class="text-btn" id="review">전체 기록 보기</button>' +
+    const names = [0,1].map(seat => room.local ? player(seat) : player(seat) + ' · ' + (seat+1) + 'P');
+    duelRecap(b, names, winner, shareControls('match') +
+      '<p class="note">두 사람의 낱말과 판정이 모두 공유돼요.</p>' +
       '<p class="rematch-note">' + note + '</p>' +
-      (room.closed ? '' : '<button id="again" class="action honey">' + label + '</button>'),
-      '방 나가기', () => exitRoom(), 'match-result');
+      '<div class="match-actions">' +
+        (room.closed ? '' : '<button id="again" class="action honey">' + label + '</button>') +
+        '<button id="action" class="action">방 나가기</button></div>',
+      null, null, 'match-result');
+    $('action').onclick = () => exitRoom();
     bindShare(text, link, 'match');
     if ($('again')) {
       $('again').disabled = room.pending || room.phase !== 'playing';
       $('again').onclick = () => room.rematch();
     }
-    $('review').onclick = () => historyPage();
   }
-  function historyPage(report = null, offset) {
-    const b = report ? report.board : current();
+  function historyPage(offset) {
+    const b = current();
     const start = offset ?? Math.floor((b.rows.length-1)/12)*12;
     const end = Math.min(start+12, b.rows.length);
-    const heading = report ? '<div class="match-banner"><b>🏆 ' + (b.winner+1) + 'P 승리 · ' +
-      b.rows.length + '번째에 정답</b><strong>' + b.answer + '</strong><small>' +
-      DukanModes.seats(report.sender) + '</small></div>' : '';
     const rows = b.rows.slice(start,end).map((r,j) => {
       const i = start + j;
       return '<div class="log-item"><span>' + (i+1) + '번째</span><b class="owner p' + b.seat(i) + '">' +
-        (report ? (b.seat(i)+1) + 'P' : player(b.seat(i))) +
+        player(b.seat(i)) +
         '</b><div class="replay-word" role="img" aria-label="'+ r.word +'">' +
         scoredWord(r) + '</div></div>';
     }).join('');
-    popup(report ? '두칸 대결 · ' + b.round + '판' : '대결 기록', heading + '<div class="log">' + rows + '</div><div class="pager">' +
+    popup('대결 기록', '<div class="log">' + rows + '</div><div class="pager">' +
       (start ? '<button id="older">← 이전 기록</button>' : '') +
       (end < b.rows.length ? '<button id="newer">다음 기록 →</button>' : '') + '</div>',
-      report ? '나도 두칸 하기' : ended() ? '결과 보기' : '판으로 돌아가기',
-      report ? cleanHash : ended() ? matchResult : null, report ? 'report' : 'history');
-    if ($('older')) $('older').onclick = () => historyPage(report,start-12);
-    if ($('newer')) $('newer').onclick = () => historyPage(report,end);
+      ended() ? '결과 보기' : '판으로 돌아가기', ended() ? matchResult : null, 'history');
+    if ($('older')) $('older').onclick = () => historyPage(start-12);
+    if ($('newer')) $('newer').onclick = () => historyPage(end);
   }
   $('duel').onclick = () => room ? (ended() ? matchResult() : confirmLeave()) : lobby();
   $('leave').onclick = () => confirmLeave();
